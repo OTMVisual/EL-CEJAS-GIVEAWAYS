@@ -92,6 +92,7 @@
 
   <div class="seg mb14" id="srcSeg" role="tablist">
     <button type="button" class="on" data-src="api"><svg class="i"><use href="#i-cam"/></svg><span data-i18n="srcApi">Instagram API</span></button>
+    <button type="button" data-src="as"><svg class="i"><use href="#i-ticket"/></svg><span>AppSorteos</span></button>
     <button type="button" data-src="paste"><svg class="i"><use href="#i-file"/></svg><span data-i18n="srcPaste">Paste / CSV</span></button>
     <button type="button" data-src="demo"><svg class="i"><use href="#i-spark"/></svg><span data-i18n="srcDemo">Try a demo</span></button>
   </div>
@@ -140,6 +141,24 @@
       <button class="btn primary big full" id="btnLoad" type="button"><svg class="i lg"><use href="#i-download"/></svg><span data-i18n="loadC">Load all comments</span></button>
       <div class="bar hidden" id="loadBar"><i></i></div>
       <p class="hint" id="loadTxt"></p>
+    </div>
+  </div>
+
+  <!-- APPSORTEOS -->
+  <div id="srcAs" class="hidden">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-key"/></svg></span><div><h3 data-i18n="asH">AppSorteos API key</h3><p data-i18n="asP">Find it in AppSorteos → API Keys. It starts with pk_.</p></div></div>
+      <div class="row">
+        <div class="inwrap grow fb280"><svg class="i"><use href="#i-lock"/></svg><input class="input" id="asKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="pk_…"><button class="iconbtn" type="button" id="asShow" aria-label="Show key"><svg class="i"><use href="#i-eye"/></svg></button></div>
+        <button class="btn primary" id="btnAs" type="button"><svg class="i"><use href="#i-download"/></svg><span data-i18n="asLoad">Load my giveaways</span></button>
+      </div>
+      <label class="switch pb0"><input type="checkbox" id="asRemember"><span><b data-i18n="remember">Remember on this device</b><small data-i18n="rememberS">Only turn on for your own computer or phone.</small></span></label>
+      <div id="asMsg" class="mt12"></div>
+      <div class="aslist" id="asList"></div>
+      <details class="how hidden" id="asRawBox"><summary><svg class="i sm"><use href="#i-file"/></svg><span data-i18n="asRaw">Show what AppSorteos sent</span></summary>
+        <div class="row mt10"><button class="btn sm" id="btnAsRawCopy" type="button"><svg class="i sm"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button><span class="small dim" data-i18n="asRawS">Your key is never included. Send this to your developer if entries aren't detected.</span></div>
+        <pre class="raw" id="asRaw"></pre>
+      </details>
     </div>
   </div>
 

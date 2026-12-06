@@ -18,6 +18,7 @@ It's one static web page: no server, no build step, no dependencies. Host it fre
 | **Certificate** | Printable or PDF results page, Copy as text, CSV of winners and of all participants. |
 | **Fairness proof** | Winners come from `crypto.getRandomValues` and a SHA-256 seeded generator. Every draw shows its seed and a fingerprint of the entry list, so anyone can re-check it. |
 | **Bilingual** | English and Spanish, with one-tap switching. |
+| **AppSorteos API** | Paste your AppSorteos API key (AppSorteos → API Keys, starts with `pk_`) to list your AppSorteos giveaways, raffles and promotions and load their entries. Uses `https://app-sorteos.com/api/v2` with the `X-API-KEY` header. |
 | **Also works without the API** | Paste comments or upload a CSV, or try the demo. |
 | **History** | Past draws are saved in your browser. |
 
@@ -57,6 +58,17 @@ The Instagram API only works for **Business** or **Creator** accounts, and only 
 3. Click **Generate Access Token**, approve, and paste the token (starts with `EAA`) into the tool.
 
 Tokens from the Explorer expire in about an hour. For a long-lived token (60 days), use Meta's [access token debugger](https://developers.facebook.com/tools/debug/accesstoken/) → *Extend access token*.
+
+## Using your AppSorteos API key
+
+1. In AppSorteos, open **API Keys** and copy the key (starts with `pk_`).
+2. In the tool, choose **AppSorteos**, paste the key and click **Load my giveaways**.
+3. Tap a giveaway, raffle or promotion to load its entries, then continue to Rules and Draw as normal.
+
+Notes:
+- AppSorteos's public API documentation only lists the endpoints (`/giveaways`, `/raffles`, `/raffles/{id}`, `/promotions`, `/promotions/{id}/leads`), not every data field. The tool detects participant lists automatically. If it can't find them, open **Show what AppSorteos sent** and share that text (your key is never included).
+- If AppSorteos doesn't allow other websites to read its API from the browser, the tool says so. In that case, export the participants from AppSorteos and upload the file under **Paste / CSV**.
+- Never commit your key to the repository. It's typed into the page and stays in your browser.
 
 ## How a draw is checked
 

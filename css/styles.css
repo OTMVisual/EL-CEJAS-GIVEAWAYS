@@ -361,3 +361,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px) 110px;color:var(--
 }
 .renamecard{margin-bottom:16px}
 .rulesgrid > .card,.resgrid > .card{margin:0}
+.aslist{display:grid;gap:8px;margin-top:12px}
+.asitem{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card-2);cursor:pointer}
+.asitem:hover{border-color:var(--line-2);background:rgb(255 255 255 / 8%)}
+.asitem:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.asitem.on{border-color:var(--red);background:rgb(212 42 58 / 12%)}
+.asitem .grow{min-width:0}
+.asitem b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+pre.raw{margin:10px 14px 14px;max-height:300px;overflow:auto;padding:12px;border-radius:10px;background:#000;color:#ddd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}

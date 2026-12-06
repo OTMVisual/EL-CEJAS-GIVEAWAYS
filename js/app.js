@@ -191,8 +191,11 @@
   const MEDIA_FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,comments_count,like_count";
 
   async function connect() {
-    const tok = $("#tok").value.trim();
+    const tok = $("#tok").value.replace(/^\s*(bearer\s+|access_token=)/i, "").replace(/["'\s]/g, "");
+    $("#tok").value = tok;
     if (!tok) { toast(t("needToken"), "err"); return; }
+    const kind = /^\d{8,20}$/.test(tok) ? "tokAppId" : /^[a-f0-9]{32}$/i.test(tok) ? "tokSecret" : tok.length < 100 ? "tokShort" : "";
+    if (kind) { $("#apiMsg").innerHTML = note("err", `<b>${esc(t(kind, { n: tok.length }))}</b><br>${esc(t("tokFix"))}`); return; }
     const btn = $("#btnConnect"); busy(btn, true);
     $("#apiMsg").innerHTML = note("", esc(t("connecting")));
     S.token = tok;
@@ -218,7 +221,12 @@
       } catch (e) { err = e; S.api = null; }
     }
     busy(btn, false);
-    if (!S.api) { $("#apiMsg").innerHTML = note("err", esc(t("tokErr", { e: err ? err.message : "?" }))); return; }
+    if (!S.api) {
+      const m = err ? err.message : "?";
+      const extra = /expired|session has been invalidated/i.test(m) ? t("tokExpired") : /parse|malformed|invalid oauth/i.test(m) ? t("tokFix") : /permission|scope/i.test(m) ? t("tokPerms") : "";
+      $("#apiMsg").innerHTML = note("err", esc(t("tokErr", { e: m })) + (extra ? `<br>${esc(extra)}` : ""));
+      return;
+    }
     if ($("#tokRemember").checked) store.set("ec_token", tok); else store.del("ec_token");
     $("#apiMsg").innerHTML = "";
     $("#connectBox").classList.add("hidden");
@@ -343,6 +351,128 @@
       go(2);
     } catch (e) { txt.textContent = t("loadErr", { e: e.message }); toast(t("loadErr", { e: e.message }), "err"); }
     finally { busy(btn, false); }
+  }
+
+  /* ---------------- AppSorteos API (X-API-KEY, https://app-sorteos.com/api/v2) ---------------- */
+  const AS_BASE = (C.appSorteosBase || "https://app-sorteos.com/api/v2").replace(/\/+$/, "");
+  const AS = { key: "", items: [], raw: {} };
+  async function asGet(path) {
+    let r;
+    try { r = await fetch(`${AS_BASE}/${path}`, { headers: { Accept: "application/json", "X-API-KEY": AS.key } }); }
+    catch { const e = new Error(t("asCors")); e.cors = true; throw e; }
+    let j = null;
+    try { j = await r.json(); } catch { throw new Error("HTTP " + r.status); }
+    AS.raw[path] = j;
+    if (r.status === 401 || r.status === 403) throw new Error(t("asAuth"));
+    if (!r.ok || (j && j.success === false)) {
+      const m = j && (j.message || (j.error && (j.error.message || j.error)));
+      throw new Error(typeof m === "string" ? m : "HTTP " + r.status);
+    }
+    return j;
+  }
+  const asArr = (j) => {
+    if (Array.isArray(j)) return j;
+    if (!j || typeof j !== "object") return [];
+    for (const k of ["data", "items", "results", "giveaways", "raffles", "promotions", "leads"]) {
+      const v = j[k];
+      if (Array.isArray(v)) return v;
+      if (v && typeof v === "object") { const inner = asArr(v); if (inner.length) return inner; }
+    }
+    return [];
+  };
+  const pick = (o, keys) => { for (const k of keys) { const v = k.split(".").reduce((a, b) => (a == null ? a : a[b]), o); if (v != null && v !== "") return v; } return null; };
+  const USER_KEYS = ["username", "user_name", "userName", "handle", "instagram", "instagram_username", "ig", "screen_name", "login", "author.username", "user.username", "from.username", "owner.username", "profile.username", "user", "author", "name", "nombre", "full_name"];
+  const TEXT_KEYS = ["text", "comment", "comment_text", "message", "content", "body", "comentario"];
+  const TIME_KEYS = ["timestamp", "created_at", "createdAt", "created", "date", "fecha", "time"];
+  function userOf(o) {
+    let u = pick(o, USER_KEYS);
+    if (u && typeof u === "object") u = pick(u, ["username", "handle", "name"]);
+    u = cleanUser(String(u || "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, ""));
+    return USER_RE.test(u) ? u : "";
+  }
+  function findEntries(root) {
+    let best = null;
+    const walk = (v, key, depth) => {
+      if (depth > 6 || !v || typeof v !== "object") return;
+      if (Array.isArray(v)) {
+        const objs = v.filter((x) => x && typeof x === "object" && !Array.isArray(x));
+        const users = objs.filter((x) => userOf(x)).length;
+        const isWin = /winner|ganador|substitute|suplente|alternate/i.test(key || "");
+        if (users && users >= objs.length * 0.6 && !isWin && (!best || users > best.users)) best = { arr: objs, users };
+        v.forEach((x) => walk(x, key, depth + 1));
+        return;
+      }
+      Object.entries(v).forEach(([k, x]) => walk(x, k, depth + 1));
+    };
+    walk(root, "", 0);
+    if (!best) return [];
+    return best.arr.map((o, i) => {
+      let txt = pick(o, TEXT_KEYS);
+      if (txt && typeof txt === "object") txt = pick(txt, ["text", "body"]);
+      return { id: String(pick(o, ["id", "comment_id", "uuid"]) || "as" + i), user: userOf(o), text: String(txt || ""), ts: pick(o, TIME_KEYS), likes: Number(pick(o, ["like_count", "likes"]) || 0), reply: !!pick(o, ["parent_id", "is_reply"]) };
+    }).filter((c) => c.user);
+  }
+  function findUrl(root) {
+    const m = JSON.stringify(root || {}).match(/instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
+    return m ? `https://www.instagram.com/${m[1]}/${m[2]}/` : "";
+  }
+  function showAsRaw(open) {
+    let txt = JSON.stringify(AS.raw, null, 2) || "";
+    if (AS.key) txt = txt.split(AS.key).join("pk_•••");
+    $("#asRaw").textContent = txt.slice(0, 30000);
+    $("#asRawBox").classList.remove("hidden");
+    if (open) $("#asRawBox").open = true;
+  }
+  async function loadAs() {
+    const key = $("#asKey").value.replace(/["'\s]/g, "");
+    $("#asKey").value = key;
+    if (!key) { toast(t("needToken"), "err"); return; }
+    AS.key = key; AS.raw = {}; AS.items = [];
+    if ($("#asRemember").checked) store.set("ec_askey", key); else store.del("ec_askey");
+    const btn = $("#btnAs"); busy(btn, true);
+    $("#asList").innerHTML = "";
+    $("#asMsg").innerHTML = note("", esc(t("asLoading")) + (/^pk_/.test(key) ? "" : "<br>" + esc(t("asPk"))));
+    const kinds = [["giveaways", "g"], ["raffles", "r"], ["promotions", "p"]];
+    const res = await Promise.allSettled(kinds.map(([path]) => asGet(path)));
+    busy(btn, false);
+    res.forEach((r, i) => {
+      if (r.status !== "fulfilled") return;
+      asArr(r.value).forEach((o) => {
+        const id = pick(o, ["id", "uuid", "slug"]);
+        if (id == null) return;
+        AS.items.push({ type: kinds[i][1], id: String(id), name: String(pick(o, ["name", "title", "nombre"]) || id), date: pick(o, TIME_KEYS), count: pick(o, ["participants_count", "comments_count", "total_comments", "entries", "leads_count"]), obj: o });
+      });
+    });
+    const errs = res.filter((r) => r.status === "rejected").map((r) => r.reason);
+    if (!AS.items.length) {
+      const e = errs.find((x) => x.cors) || errs[0];
+      $("#asMsg").innerHTML = note(e ? "err" : "warn", esc(e ? e.message : t("asEmpty")) + (e && e.cors ? "<br>" + esc(t("asCorsFix")) : ""));
+      if (Object.keys(AS.raw).length) showAsRaw(false);
+      return;
+    }
+    $("#asMsg").innerHTML = note("ok", esc(t("asFound", { n: AS.items.length })));
+    renderAsList();
+    showAsRaw(false);
+  }
+  function renderAsList() {
+    const lbl = { g: t("asTypeG"), r: t("asTypeR"), p: t("asTypeP") };
+    $("#asList").innerHTML = AS.items.map((it, i) => `<button type="button" class="asitem" data-as="${i}">${ico(it.type === "p" ? "users" : it.type === "r" ? "drum" : "ticket")}<div class="grow"><b>${esc(it.name)}</b><span class="small dim">${esc(lbl[it.type])}${it.date ? " · " + esc(new Date(it.date).toLocaleDateString(lang)) : ""}${it.count != null ? " · " + fmt(it.count) : ""}</span></div>${ico("right", "sm")}</button>`).join("");
+  }
+  async function openAs(i) {
+    const it = AS.items[i]; if (!it) return;
+    $$("#asList .asitem").forEach((b) => b.classList.toggle("on", +b.dataset.as === i));
+    $("#asMsg").innerHTML = note("", esc(t("asLoading")));
+    let data = it.obj;
+    try {
+      if (it.type === "r") data = await asGet(`raffles/${encodeURIComponent(it.id)}`);
+      else if (it.type === "p") data = await asGet(`promotions/${encodeURIComponent(it.id)}/leads`);
+    } catch (e) { $("#asMsg").innerHTML = note("err", esc(e.message)); showAsRaw(false); return; }
+    const entries = findEntries(data);
+    if (!entries.length) { $("#asMsg").innerHTML = note("warn", esc(t("asNone"))); showAsRaw(true); return; }
+    $("#asMsg").innerHTML = note("ok", esc(t("loadedC", { n: fmt(entries.length) })));
+    setSource(entries, { kind: "as", host: BRAND.instagram || "", permalink: findUrl(data), caption: it.name });
+    if (!$("#dTitle").value.trim()) $("#dTitle").value = it.name;
+    go(2);
   }
 
   /* ---------------- other sources ---------------- */
@@ -485,7 +615,7 @@
     S.calc = computeEntries();
     renderStats(); renderTable(); renderModeHint();
     const src = S.source || {};
-    $("#srcTag").innerHTML = `${ico(src.kind === "api" ? "cam" : src.kind === "demo" ? "spark" : "file", "sm")} ${esc(src.kind === "demo" ? t("sample") : src.host ? "@" + src.host : t("srcPaste"))}`;
+    $("#srcTag").innerHTML = `${ico(src.kind === "api" ? "cam" : src.kind === "as" ? "ticket" : src.kind === "demo" ? "spark" : "file", "sm")} ${esc(src.kind === "demo" ? t("sample") : src.host ? "@" + src.host : t("srcPaste"))}`;
     renderNav();
   }
   function renderStats() {
@@ -1017,6 +1147,7 @@
       $$("#srcSeg button").forEach((x) => x.classList.toggle("on", x === b));
       $("#srcApi").classList.toggle("hidden", S.src !== "api");
       $("#srcPaste").classList.toggle("hidden", S.src !== "paste");
+      $("#srcAs").classList.toggle("hidden", S.src !== "as");
       $("#srcDemo").classList.toggle("hidden", S.src !== "demo");
     });
     $("#tokShow").addEventListener("click", () => { const i = $("#tok"); i.type = i.type === "password" ? "text" : "password"; });
@@ -1030,6 +1161,11 @@
     $("#posts").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) choosePost(S.media[+b.dataset.i]); });
     $("#btnLoad").addEventListener("click", loadComments);
     $("#btnPaste").addEventListener("click", usePaste);
+    $("#btnAs").addEventListener("click", loadAs);
+    $("#asKey").addEventListener("keydown", (e) => { if (e.key === "Enter") loadAs(); });
+    $("#asShow").addEventListener("click", () => { const i = $("#asKey"); i.type = i.type === "password" ? "text" : "password"; });
+    $("#asList").addEventListener("click", (e) => { const b = e.target.closest("[data-as]"); if (b) openAs(+b.dataset.as); });
+    $("#btnAsRawCopy").addEventListener("click", () => copyText($("#asRaw").textContent));
     $("#csvFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) { $("#pasteTxt").value = await f.text(); usePaste(); } e.target.value = ""; });
     $("#btnDemo").addEventListener("click", demo);
 
@@ -1101,6 +1237,8 @@
   function init() {
     if (BRAND.name) $("#brandName").textContent = BRAND.name;
     if (BRAND.logo) $$("img[src='assets/logo.jpg']").forEach((i) => { i.src = BRAND.logo; });
+    const askey = store.get("ec_askey", "");
+    if (askey) { $("#asKey").value = askey; $("#asRemember").checked = true; }
     const saved = store.get("ec_token", "");
     if (saved) { $("#tok").value = saved; $("#tokRemember").checked = true; }
     const d = store.get("ec_draw", null);
@@ -1118,5 +1256,5 @@
   init();
 
   // exposed for automated tests only
-  window.__giveaway = { sha256, makeRng, parseComments, computeEntries, state: S };
+  window.__giveaway = { sha256, makeRng, parseComments, findEntries, computeEntries, state: S };
 })();
