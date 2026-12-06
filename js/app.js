@@ -6,7 +6,6 @@
   /* ---------------- helpers ---------------- */
   const C = window.APP_CONFIG || {};
   const BRAND = C.brand || {};
-  const GV = C.graphVersion || "v21.0";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -99,9 +98,7 @@
 
   /* ---------------- state ---------------- */
   const S = {
-    step: 1, src: "api",
-    token: "", api: null, base: "", accounts: [], account: null,
-    media: [], mediaNext: null, post: null,
+    step: 1, src: "csv",
     comments: [], source: null,
     rules: { mode: "person", cap: 10, minMentions: 1, unique: true, keywords: "", exclude: "", host: true, deadline: "", replies: false },
     calc: null, list: "ok", result: null
@@ -115,7 +112,6 @@
     $("#toasts").appendChild(el);
     setTimeout(() => el.remove(), 4200);
   }
-  function busy(btn, on) { btn.classList.toggle("busy", on); btn.disabled = on; }
   function note(kind, html) { return `<div class="note ${kind}">${ico(kind === "ok" ? "check" : "info")}<div>${html}</div></div>`; }
   function ask(msg, yes) {
     return new Promise((res) => {
@@ -177,304 +173,6 @@
     $("#navInfo").textContent = info;
   }
 
-  /* ---------------- Instagram Graph API ---------------- */
-  const gurl = (path, params = {}) => `${S.base}/${path}?${new URLSearchParams({ ...params, access_token: S.token })}`;
-  async function gget(url) {
-    let r;
-    try { r = await fetch(url); } catch { throw new Error(t("netErr")); }
-    let j = null;
-    try { j = await r.json(); } catch { throw new Error("HTTP " + r.status); }
-    if (j && j.error) throw new Error(j.error.error_user_msg || j.error.message || "API error");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return j;
-  }
-  const MEDIA_FIELDS = "id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,comments_count,like_count";
-
-  async function connect() {
-    const tok = $("#tok").value.replace(/^\s*(bearer\s+|access_token=)/i, "").replace(/["'\s]/g, "");
-    $("#tok").value = tok;
-    if (!tok) { toast(t("needToken"), "err"); return; }
-    const kind = /^\d{8,20}$/.test(tok) ? "tokAppId" : /^[a-f0-9]{32}$/i.test(tok) ? "tokSecret" : tok.length < 100 ? "tokShort" : "";
-    if (kind) { $("#apiMsg").innerHTML = note("err", `<b>${esc(t(kind, { n: tok.length }))}</b><br>${esc(t("tokFix"))}`); return; }
-    const btn = $("#btnConnect"); busy(btn, true);
-    $("#apiMsg").innerHTML = note("", esc(t("connecting")));
-    S.token = tok;
-    const order = /^IG/i.test(tok) ? ["ig", "fb"] : ["fb", "ig"];
-    let err = null;
-    for (const kind of order) {
-      try {
-        if (kind === "ig") {
-          S.base = "https://graph.instagram.com/" + GV;
-          const me = await gget(gurl("me", { fields: "user_id,username,profile_picture_url,followers_count" }));
-          S.accounts = [{ id: me.user_id || me.id, path: "me", username: me.username, pic: me.profile_picture_url, followers: me.followers_count }];
-        } else {
-          S.base = "https://graph.facebook.com/" + GV;
-          const r = await gget(gurl("me/accounts", { fields: "name,instagram_business_account{id,username,profile_picture_url,followers_count}", limit: 100 }));
-          const list = (r.data || []).filter((p) => p.instagram_business_account).map((p) => {
-            const ig = p.instagram_business_account;
-            return { id: ig.id, path: ig.id, username: ig.username, pic: ig.profile_picture_url, followers: ig.followers_count, page: p.name };
-          });
-          if (!list.length) throw new Error(t("noIgLinked"));
-          S.accounts = list;
-        }
-        S.api = kind; err = null; break;
-      } catch (e) { err = e; S.api = null; }
-    }
-    busy(btn, false);
-    if (!S.api) {
-      const m = err ? err.message : "?";
-      const extra = /expired|session has been invalidated/i.test(m) ? t("tokExpired") : /parse|malformed|invalid oauth/i.test(m) ? t("tokFix") : /permission|scope/i.test(m) ? t("tokPerms") : "";
-      $("#apiMsg").innerHTML = note("err", esc(t("tokErr", { e: m })) + (extra ? `<br>${esc(extra)}` : ""));
-      return;
-    }
-    if ($("#tokRemember").checked) store.set("ec_token", tok); else store.del("ec_token");
-    $("#apiMsg").innerHTML = "";
-    $("#connectBox").classList.add("hidden");
-    $("#acctBox").classList.remove("hidden");
-    const sel = $("#acctSel");
-    sel.classList.toggle("hidden", S.accounts.length < 2);
-    sel.innerHTML = S.accounts.map((a, i) => `<option value="${i}">@${esc(a.username)}${a.page ? " · " + esc(a.page) : ""}</option>`).join("");
-    pickAccount(0);
-    toast(t("connected", { u: S.account.username }), "ok");
-  }
-  function pickAccount(i) {
-    S.account = S.accounts[i];
-    const a = S.account;
-    $("#acctChip").innerHTML = `${a.pic ? `<img src="${esc(a.pic)}" alt="">` : `<span class="ph">${ico("cam")}</span>`}<div><b>@${esc(a.username)}</b><div class="small dim">${a.followers != null ? fmt(a.followers) + " followers · " : ""}${S.api === "ig" ? "Instagram Login" : "Facebook Login"}</div></div>`;
-    S.media = []; S.mediaNext = null; S.post = null;
-    $("#postCard").classList.remove("hidden");
-    $("#loadCard").classList.add("hidden");
-    loadMedia(false);
-  }
-  function disconnect() {
-    Object.assign(S, { token: "", api: null, accounts: [], account: null, media: [], mediaNext: null, post: null });
-    store.del("ec_token");
-    $("#tok").value = "";
-    $("#connectBox").classList.remove("hidden");
-    $("#acctBox").classList.add("hidden");
-    $("#postCard").classList.add("hidden");
-    $("#loadCard").classList.add("hidden");
-  }
-  async function loadMedia(more) {
-    const btn = $("#btnMore");
-    try {
-      busy(btn, true);
-      const url = more ? S.mediaNext : gurl(`${S.account.path}/media`, { fields: MEDIA_FIELDS, limit: 24 });
-      if (!url) return;
-      const r = await gget(url);
-      S.media.push(...(r.data || []));
-      S.mediaNext = (r.paging && r.paging.next) || null;
-      renderPosts();
-    } catch (e) { $("#apiMsg").innerHTML = note("err", esc(e.message)); }
-    finally { busy(btn, false); btn.classList.toggle("hidden", !S.mediaNext); }
-  }
-  function thumbOf(m) { return m.media_type === "VIDEO" ? (m.thumbnail_url || "") : (m.media_url || m.thumbnail_url || ""); }
-  function renderPosts() {
-    $("#posts").innerHTML = S.media.map((m, i) => {
-      const th = thumbOf(m);
-      return `<button type="button" class="post${S.post && S.post.id === m.id ? " on" : ""}" data-i="${i}" aria-label="${esc((m.caption || "").slice(0, 80))}">
-        ${th ? `<img src="${esc(th)}" alt="" loading="lazy">` : `<span class="noimg">${esc((m.caption || m.media_type || "").slice(0, 60))}</span>`}
-        <span class="meta">${ico("chat", "sm")}${fmt(m.comments_count)}</span></button>`;
-    }).join("");
-  }
-  function choosePost(m) {
-    S.post = m;
-    renderPosts();
-    const th = thumbOf(m);
-    $("#chosen").innerHTML = `${th ? `<img src="${esc(th)}" alt="">` : ""}<div class="grow"><b>${fmt(m.comments_count)} ${esc(t("stComments"))}</b><p class="mute">${esc(m.caption || "")}</p>${m.permalink ? `<a class="small" href="${esc(m.permalink)}" target="_blank" rel="noopener">${esc(m.permalink)}</a>` : ""}</div>`;
-    $("#loadCard").classList.remove("hidden");
-    $("#loadTxt").textContent = "";
-    $("#loadBar").classList.add("hidden");
-    $("#loadCard").scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-  async function findPost() {
-    const raw = $("#postUrl").value.trim();
-    if (!raw) return;
-    const btn = $("#btnFind"); busy(btn, true);
-    try {
-      if (/^\d{6,}$/.test(raw)) { choosePost(await gget(gurl(raw, { fields: MEDIA_FIELDS }))); return; }
-      const mm = raw.match(/instagram\.com\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i) || raw.match(/^([A-Za-z0-9_-]{8,14})$/);
-      if (!mm) { toast(t("findBad"), "err"); return; }
-      const code = mm[1];
-      const hit = () => S.media.find((m) => m.permalink && m.permalink.includes("/" + code));
-      let found = hit(), pages = 0;
-      while (!found && S.mediaNext && pages < (C.maxPostPages || 40)) {
-        $("#apiMsg").innerHTML = note("", esc(t("searching", { n: S.media.length })));
-        const r = await gget(S.mediaNext);
-        S.media.push(...(r.data || []));
-        S.mediaNext = (r.paging && r.paging.next) || null;
-        pages++; found = hit();
-      }
-      $("#apiMsg").innerHTML = "";
-      renderPosts();
-      $("#btnMore").classList.toggle("hidden", !S.mediaNext);
-      if (found) choosePost(found); else toast(t("notFound", { u: S.account.username }), "err");
-    } catch (e) { $("#apiMsg").innerHTML = note("err", esc(e.message)); }
-    finally { busy(btn, false); }
-  }
-  const norm = (c, reply, parent) => ({
-    id: c.id, user: cleanUser(c.username || (c.from && c.from.username)), text: c.text || "",
-    ts: c.timestamp || null, likes: c.like_count || 0, reply: !!reply, parent: parent || null
-  });
-  async function loadComments() {
-    const p = S.post; if (!p) return;
-    const btn = $("#btnLoad"); busy(btn, true);
-    const bar = $("#loadBar"), txt = $("#loadTxt");
-    bar.classList.remove("hidden"); bar.firstElementChild.style.width = "2%";
-    const withReplies = $("#optReplies").checked;
-    const fields = "id,text,timestamp,username,like_count" + (withReplies ? ",replies.limit(50){id,text,timestamp,username,like_count}" : "");
-    const out = [];
-    const progress = () => {
-      txt.textContent = t("loadingC", { n: fmt(out.length) });
-      const total = Math.max(p.comments_count || 0, out.length, 1);
-      bar.firstElementChild.style.width = Math.min(100, Math.round((out.length / total) * 100)) + "%";
-    };
-    try {
-      let url = gurl(`${p.id}/comments`, { fields, limit: 50 });
-      while (url) {
-        const r = await gget(url);
-        for (const c of r.data || []) {
-          out.push(norm(c, false));
-          if (withReplies && c.replies) {
-            (c.replies.data || []).forEach((x) => out.push(norm(x, true, c.id)));
-            let nx = c.replies.paging && c.replies.paging.next;
-            while (nx) { const rr = await gget(nx); (rr.data || []).forEach((x) => out.push(norm(x, true, c.id))); nx = rr.paging && rr.paging.next; }
-          }
-        }
-        progress();
-        url = (r.paging && r.paging.next) || null;
-      }
-      bar.firstElementChild.style.width = "100%";
-      if (!out.length) { txt.textContent = t("noComments"); return; }
-      txt.textContent = t("loadedC", { n: fmt(out.length) });
-      setSource(out, { kind: "api", host: S.account.username, permalink: p.permalink || "", caption: p.caption || "", thumb: thumbOf(p), postId: p.id });
-      go(2);
-    } catch (e) { txt.textContent = t("loadErr", { e: e.message }); toast(t("loadErr", { e: e.message }), "err"); }
-    finally { busy(btn, false); }
-  }
-
-  /* ---------------- AppSorteos API (X-API-KEY, https://app-sorteos.com/api/v2) ---------------- */
-  const AS_BASE = (C.appSorteosBase || "https://app-sorteos.com/api/v2").replace(/\/+$/, "");
-  const AS = { key: "", items: [], raw: {} };
-  async function asGet(path) {
-    let r;
-    try { r = await fetch(`${AS_BASE}/${path}`, { headers: { Accept: "application/json", "X-API-KEY": AS.key } }); }
-    catch { const e = new Error(t("asCors")); e.cors = true; throw e; }
-    let j = null;
-    try { j = await r.json(); } catch { throw new Error("HTTP " + r.status); }
-    AS.raw[path] = j;
-    if (r.status === 401 || r.status === 403) throw new Error(t("asAuth"));
-    if (!r.ok || (j && j.success === false)) {
-      const m = j && (j.message || (j.error && (j.error.message || j.error)));
-      throw new Error(typeof m === "string" ? m : "HTTP " + r.status);
-    }
-    return j;
-  }
-  const asArr = (j) => {
-    if (Array.isArray(j)) return j;
-    if (!j || typeof j !== "object") return [];
-    for (const k of ["data", "items", "results", "giveaways", "raffles", "promotions", "leads"]) {
-      const v = j[k];
-      if (Array.isArray(v)) return v;
-      if (v && typeof v === "object") { const inner = asArr(v); if (inner.length) return inner; }
-    }
-    return [];
-  };
-  const pick = (o, keys) => { for (const k of keys) { const v = k.split(".").reduce((a, b) => (a == null ? a : a[b]), o); if (v != null && v !== "") return v; } return null; };
-  const USER_KEYS = ["username", "user_name", "userName", "handle", "instagram", "instagram_username", "ig", "screen_name", "login", "author.username", "user.username", "from.username", "owner.username", "profile.username", "user", "author", "name", "nombre", "full_name"];
-  const TEXT_KEYS = ["text", "comment", "comment_text", "message", "content", "body", "comentario"];
-  const TIME_KEYS = ["timestamp", "created_at", "createdAt", "created", "date", "fecha", "time"];
-  function userOf(o) {
-    let u = pick(o, USER_KEYS);
-    if (u && typeof u === "object") u = pick(u, ["username", "handle", "name"]);
-    u = cleanUser(String(u || "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, ""));
-    return USER_RE.test(u) ? u : "";
-  }
-  function findEntries(root) {
-    let best = null;
-    const walk = (v, key, depth) => {
-      if (depth > 6 || !v || typeof v !== "object") return;
-      if (Array.isArray(v)) {
-        const objs = v.filter((x) => x && typeof x === "object" && !Array.isArray(x));
-        const users = objs.filter((x) => userOf(x)).length;
-        const isWin = /winner|ganador|substitute|suplente|alternate/i.test(key || "");
-        if (users && users >= objs.length * 0.6 && !isWin && (!best || users > best.users)) best = { arr: objs, users };
-        v.forEach((x) => walk(x, key, depth + 1));
-        return;
-      }
-      Object.entries(v).forEach(([k, x]) => walk(x, k, depth + 1));
-    };
-    walk(root, "", 0);
-    if (!best) return [];
-    return best.arr.map((o, i) => {
-      let txt = pick(o, TEXT_KEYS);
-      if (txt && typeof txt === "object") txt = pick(txt, ["text", "body"]);
-      return { id: String(pick(o, ["id", "comment_id", "uuid"]) || "as" + i), user: userOf(o), text: String(txt || ""), ts: pick(o, TIME_KEYS), likes: Number(pick(o, ["like_count", "likes"]) || 0), reply: !!pick(o, ["parent_id", "is_reply"]) };
-    }).filter((c) => c.user);
-  }
-  function findUrl(root) {
-    const m = JSON.stringify(root || {}).match(/instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]+)/);
-    return m ? `https://www.instagram.com/${m[1]}/${m[2]}/` : "";
-  }
-  function showAsRaw(open) {
-    let txt = JSON.stringify(AS.raw, null, 2) || "";
-    if (AS.key) txt = txt.split(AS.key).join("pk_•••");
-    $("#asRaw").textContent = txt.slice(0, 30000);
-    $("#asRawBox").classList.remove("hidden");
-    if (open) $("#asRawBox").open = true;
-  }
-  async function loadAs() {
-    const key = $("#asKey").value.replace(/["'\s]/g, "");
-    $("#asKey").value = key;
-    if (!key) { toast(t("needToken"), "err"); return; }
-    AS.key = key; AS.raw = {}; AS.items = [];
-    if ($("#asRemember").checked) store.set("ec_askey", key); else store.del("ec_askey");
-    const btn = $("#btnAs"); busy(btn, true);
-    $("#asList").innerHTML = "";
-    $("#asMsg").innerHTML = note("", esc(t("asLoading")) + (/^pk_/.test(key) ? "" : "<br>" + esc(t("asPk"))));
-    const kinds = [["giveaways", "g"], ["raffles", "r"], ["promotions", "p"]];
-    const res = await Promise.allSettled(kinds.map(([path]) => asGet(path)));
-    busy(btn, false);
-    res.forEach((r, i) => {
-      if (r.status !== "fulfilled") return;
-      asArr(r.value).forEach((o) => {
-        const id = pick(o, ["id", "uuid", "slug"]);
-        if (id == null) return;
-        AS.items.push({ type: kinds[i][1], id: String(id), name: String(pick(o, ["name", "title", "nombre"]) || id), date: pick(o, TIME_KEYS), count: pick(o, ["participants_count", "comments_count", "total_comments", "entries", "leads_count"]), obj: o });
-      });
-    });
-    const errs = res.filter((r) => r.status === "rejected").map((r) => r.reason);
-    if (!AS.items.length) {
-      const e = errs.find((x) => x.cors) || errs[0];
-      $("#asMsg").innerHTML = note(e ? "err" : "warn", esc(e ? e.message : t("asEmpty")) + (e && e.cors ? "<br>" + esc(t("asCorsFix")) : ""));
-      if (Object.keys(AS.raw).length) showAsRaw(false);
-      return;
-    }
-    $("#asMsg").innerHTML = note("ok", esc(t("asFound", { n: AS.items.length })));
-    renderAsList();
-    showAsRaw(false);
-  }
-  function renderAsList() {
-    const lbl = { g: t("asTypeG"), r: t("asTypeR"), p: t("asTypeP") };
-    $("#asList").innerHTML = AS.items.map((it, i) => `<button type="button" class="asitem" data-as="${i}">${ico(it.type === "p" ? "users" : it.type === "r" ? "drum" : "ticket")}<div class="grow"><b>${esc(it.name)}</b><span class="small dim">${esc(lbl[it.type])}${it.date ? " · " + esc(new Date(it.date).toLocaleDateString(lang)) : ""}${it.count != null ? " · " + fmt(it.count) : ""}</span></div>${ico("right", "sm")}</button>`).join("");
-  }
-  async function openAs(i) {
-    const it = AS.items[i]; if (!it) return;
-    $$("#asList .asitem").forEach((b) => b.classList.toggle("on", +b.dataset.as === i));
-    $("#asMsg").innerHTML = note("", esc(t("asLoading")));
-    let data = it.obj;
-    try {
-      if (it.type === "r") data = await asGet(`raffles/${encodeURIComponent(it.id)}`);
-      else if (it.type === "p") data = await asGet(`promotions/${encodeURIComponent(it.id)}/leads`);
-    } catch (e) { $("#asMsg").innerHTML = note("err", esc(e.message)); showAsRaw(false); return; }
-    const entries = findEntries(data);
-    if (!entries.length) { $("#asMsg").innerHTML = note("warn", esc(t("asNone"))); showAsRaw(true); return; }
-    $("#asMsg").innerHTML = note("ok", esc(t("loadedC", { n: fmt(entries.length) })));
-    setSource(entries, { kind: "as", host: BRAND.instagram || "", permalink: findUrl(data), caption: it.name });
-    if (!$("#dTitle").value.trim()) $("#dTitle").value = it.name;
-    go(2);
-  }
-
   /* ---------------- other sources ---------------- */
   function setSource(comments, source) {
     S.comments = comments.filter((c) => c.user);
@@ -483,7 +181,12 @@
     recalc();
     renderNav();
   }
-  function parseCsv(text) {
+  function detectSep(line) {
+    const count = (c) => { let n = 0, q = false; for (const ch of line) { if (ch === '"') q = !q; else if (!q && ch === c) n++; } return n; };
+    const c = { ",": count(","), ";": count(";"), "\t": count("\t") };
+    return Object.keys(c).sort((x, y) => c[y] - c[x])[0];
+  }
+  function parseCsv(text, sep) {
     const rows = []; let row = [], cell = "", q = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
@@ -491,25 +194,33 @@
         if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
         else cell += ch;
       } else if (ch === '"') q = true;
-      else if (ch === "," || ch === "\t" || ch === ";") { row.push(cell); cell = ""; }
+      else if (ch === sep) { row.push(cell); cell = ""; }
       else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
       else cell += ch;
     }
     if (cell || row.length) { row.push(cell); rows.push(row); }
     return rows.filter((r) => r.some((c) => c.trim()));
   }
+  const unguard = (v) => String(v ?? "").replace(/^'(?=[=+\-@])/, "");
   function parseComments(text) {
     const out = [];
-    const first = (text.split(/\r?\n/)[0] || "").toLowerCase();
-    if (/(user|usuario|name)/.test(first) && /[,;\t]/.test(first)) {
-      const rows = parseCsv(text);
+    text = String(text || "").replace(/^\ufeff/, "");
+    const firstLine = text.split(/\r?\n/)[0] || "";
+    const first = firstLine.toLowerCase();
+    if (/(user|usuario|name|nombre|handle)/.test(first) && /[,;\t]/.test(first)) {
+      const rows = parseCsv(text, detectSep(firstLine));
       const h = rows.shift().map((x) => x.trim().toLowerCase());
-      const ui = h.findIndex((x) => /user|usuario|name|nombre/.test(x));
-      const ti = h.findIndex((x) => /text|comment|coment|mensaje/.test(x));
-      const di = h.findIndex((x) => /date|time|fecha|timestamp/.test(x));
+      const col = (re, not) => h.findIndex((x) => re.test(x) && !(not && not.test(x)));
+      const ui = col(/^(user(name)?|usuario|owner|author|handle|name|nombre)\b|user/, /url|id$/);
+      const ti = col(/^(comment|comentario|text|texto|message|mensaje)$/) >= 0 ? col(/^(comment|comentario|text|texto|message|mensaje)$/) : col(/text|comment|coment|mensaje/, /_id$|count/);
+      const di = col(/date|time|fecha|timestamp|created/, /local/);
+      const ri = col(/reply|respuesta/, /id$/);
+      const li = col(/^likes?$/);
+      if (ui < 0) return out;
       rows.forEach((r, i) => {
-        const u = cleanUser(r[ui]);
-        if (USER_RE.test(u)) out.push({ id: "csv" + i, user: u, text: ti >= 0 ? (r[ti] || "") : "", ts: di >= 0 && r[di] ? r[di] : null, likes: 0, reply: false });
+        const u = cleanUser(unguard(r[ui]));
+        if (!USER_RE.test(u)) return;
+        out.push({ id: "csv" + i, user: u, text: ti >= 0 ? unguard(r[ti]) : "", ts: di >= 0 && r[di] ? r[di].trim() : null, likes: li >= 0 ? Number(r[li]) || 0 : 0, reply: ri >= 0 ? /^(yes|si|sí|true|1)$/i.test((r[ri] || "").trim()) : false });
       });
       return out;
     }
@@ -615,7 +326,7 @@
     S.calc = computeEntries();
     renderStats(); renderTable(); renderModeHint();
     const src = S.source || {};
-    $("#srcTag").innerHTML = `${ico(src.kind === "api" ? "cam" : src.kind === "as" ? "ticket" : src.kind === "demo" ? "spark" : "file", "sm")} ${esc(src.kind === "demo" ? t("sample") : src.host ? "@" + src.host : t("srcPaste"))}`;
+    $("#srcTag").innerHTML = `${ico(src.kind === "demo" ? "spark" : "file", "sm")} ${esc(src.kind === "demo" ? t("sample") : src.host ? "@" + src.host : t("srcPaste"))}`;
     renderNav();
   }
   function renderStats() {
@@ -715,6 +426,7 @@
       host: (S.source && S.source.host) || "", permalink: (S.source && S.source.permalink) || "", demo: S.source && S.source.kind === "demo",
       stats: { comments: S.calc.comments, people: el.length, tickets: S.calc.tickets },
       rules: rulesSummary(),
+      names: el.length <= 80 ? el.map((e) => e.user) : Array.from({ length: 80 }, () => el[Math.floor(Math.random() * el.length)].user),
       winners: picks.slice(0, Math.min(W, picks.length)).map(shape),
       alternates: picks.slice(Math.min(W, picks.length)).map((e) => ({ ...shape(e), status: "alt" }))
     };
@@ -765,13 +477,14 @@
     const res = runDraw();
     if (!res) return;
     S.result = res;
+    resetVideo();
     saveHistory(res);
     skip = false;
     const st = $("#stage");
     st.classList.remove("hidden"); document.body.style.overflow = "hidden";
     $("#stTitle").textContent = res.title;
     $("#stPrize").textContent = res.prize;
-    const secs = num("#dCount", 0, 10, 3);
+    const secs = num("#dCount", 0, 60, 5);
     const countdown = (n) => {
       if (skip || n <= 0) { reveal(0); return; }
       $("#stLbl").textContent = t("stGet");
@@ -873,6 +586,7 @@
         </div>
       </div>`;
     queueStory();
+    syncVideo();
   }
   function onCertClick(e) {
     const b = e.target.closest("[data-w]"); if (!b) return;
@@ -1095,6 +809,75 @@
     } else downloadStory();
   }
 
+  /* ---------------- video for Instagram Stories ---------------- */
+  const VID = { blob: null, url: "", key: "", ext: "mp4", ctrl: null };
+  const videoKey = () => { const r = S.result; return r ? [r.id, r.title, r.prize, r.winners.map((w) => w.user + w.status).join(","), $("#dShowC").checked, lang].join("|") : ""; };
+  function videoLabels(r) {
+    const handle = r.host ? "@" + r.host : (BRAND.name || "");
+    const date = new Date(r.date).toLocaleDateString(r.lang || lang, { day: "numeric", month: "long", year: "numeric" });
+    return {
+      kicker: t("storyKicker"), kickerN: t("storyKickerN"), getReady: t("stGet"), winner: t("stWinner"),
+      picking: (i, n) => t("stPicking", { i, n }), congrats: t("storyCongrats"),
+      footer: `${handle}  ·  ${date}`, fair: `${t("storyFair", { id: r.id })}  ·  ${t("storyDm")}`
+    };
+  }
+  function resetVideo(msg) {
+    if (VID.ctrl) return;
+    if (VID.url) URL.revokeObjectURL(VID.url);
+    Object.assign(VID, { blob: null, url: "", key: "" });
+    $("#vidFrame").classList.add("hidden"); $("#vidBar").classList.add("hidden");
+    $("#btnVid").classList.remove("hidden"); $("#btnVidDl").classList.add("hidden"); $("#btnVidShare").classList.add("hidden");
+    $("#vidTxt").textContent = msg || "";
+  }
+  function syncVideo() { if (VID.key && VID.key !== videoKey()) resetVideo(t("vidStale")); }
+  async function renderVideo() {
+    const r = S.result; if (!r || !window.EC_VIDEO) return;
+    const sup = await window.EC_VIDEO.support();
+    if (!sup.webcodecs && !sup.recorder) { $("#vidTxt").textContent = t("vidNo"); return; }
+    VID.ctrl = new AbortController();
+    const bar = $("#vidBar");
+    bar.classList.remove("hidden"); bar.firstElementChild.style.width = "0%";
+    $("#btnVid").classList.add("hidden"); $("#btnVidCancel").classList.remove("hidden");
+    $("#btnVidDl").classList.add("hidden"); $("#btnVidShare").classList.add("hidden");
+    $("#vidTxt").textContent = sup.webcodecs ? t("vidWorking", { p: 0 }) : t("vidRealtime");
+    const opts = { countdown: num("#dCount", 0, 60, 5), showComment: $("#dShowC").checked, logo: window.LOGO_DATA || BRAND.logo || "assets/logo.jpg", labels: videoLabels(r), signal: VID.ctrl.signal };
+    try {
+      const out = await window.EC_VIDEO.render(r, opts, (p) => {
+        bar.firstElementChild.style.width = Math.round(p * 100) + "%";
+        if (sup.webcodecs) $("#vidTxt").textContent = t("vidWorking", { p: Math.round(p * 100) });
+      });
+      if (VID.url) URL.revokeObjectURL(VID.url);
+      Object.assign(VID, { blob: out.blob, url: URL.createObjectURL(out.blob), key: videoKey(), ext: out.ext });
+      const v = $("#vidEl"); v.src = VID.url;
+      $("#vidFrame").classList.remove("hidden");
+      try { await v.play(); } catch { /* autoplay may be blocked */ }
+      $("#btnVidDl").classList.remove("hidden");
+      if (canShareFiles()) $("#btnVidShare").classList.remove("hidden");
+      $("#btnVid").classList.remove("hidden"); $("#btnVid").lastElementChild.textContent = t("vidAgain");
+      const mb = (out.blob.size / 1048576).toFixed(1);
+      $("#vidTxt").textContent = t("vidDone", { s: Math.round(out.duration), mb }) + (out.audio ? "" : " " + t("vidSilent")) + (out.ext !== "mp4" ? " " + t("vidWebm") : "") + (out.trimmed ? " " + t("vidTrim") : "");
+    } catch (e) {
+      $("#btnVid").classList.remove("hidden");
+      $("#vidTxt").textContent = e && e.name === "AbortError" ? t("vidCancelled") : t("vidErr", { e: e && e.message ? e.message : String(e) });
+    } finally {
+      VID.ctrl = null; $("#btnVidCancel").classList.add("hidden"); bar.classList.add("hidden");
+    }
+  }
+  const videoName = () => `elcejas-giveaway-${S.result ? S.result.id : "video"}.${VID.ext}`;
+  function downloadVideo() {
+    if (!VID.blob) return;
+    const a = document.createElement("a"); a.href = VID.url; a.download = videoName();
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function shareVideo() {
+    if (!VID.blob) return;
+    const file = new File([VID.blob], videoName(), { type: VID.blob.type || "video/mp4" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: S.result.title });
+      else downloadVideo();
+    } catch (e) { if (e && e.name !== "AbortError") downloadVideo(); }
+  }
+
   /* ---------------- history ---------------- */
   function saveHistory(r) {
     const h = store.get("ec_history", []).filter((x) => x.id !== r.id);
@@ -1110,9 +893,8 @@
   /* ---------------- reset ---------------- */
   async function newGiveaway() {
     if (!(await ask(t("confirmNew"), t("yes")))) return;
-    S.comments = []; S.source = null; S.calc = null; S.result = null; S.post = null;
-    $("#loadCard").classList.add("hidden");
-    renderPosts();
+    S.comments = []; S.source = null; S.calc = null; S.result = null;
+    $("#pasteTxt").value = "";
     go(1);
   }
 
@@ -1130,7 +912,7 @@
     $("#histClose").addEventListener("click", () => $("#histDlg").close());
     $("#histList").addEventListener("click", (e) => {
       const b = e.target.closest("[data-h]"); if (!b) return;
-      S.result = store.get("ec_history", [])[+b.dataset.h];
+      S.result = store.get("ec_history", [])[+b.dataset.h]; resetVideo();
       $("#histDlg").close(); go(4);
     });
     $("#steps").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
@@ -1141,32 +923,13 @@
       else go(S.step + 1);
     });
 
-    $("#srcSeg").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-src]"); if (!b) return;
-      S.src = b.dataset.src;
-      $$("#srcSeg button").forEach((x) => x.classList.toggle("on", x === b));
-      $("#srcApi").classList.toggle("hidden", S.src !== "api");
-      $("#srcPaste").classList.toggle("hidden", S.src !== "paste");
-      $("#srcAs").classList.toggle("hidden", S.src !== "as");
-      $("#srcDemo").classList.toggle("hidden", S.src !== "demo");
-    });
-    $("#tokShow").addEventListener("click", () => { const i = $("#tok"); i.type = i.type === "password" ? "text" : "password"; });
-    $("#tok").addEventListener("keydown", (e) => { if (e.key === "Enter") connect(); });
-    $("#btnConnect").addEventListener("click", connect);
-    $("#btnDisconnect").addEventListener("click", disconnect);
-    $("#acctSel").addEventListener("change", (e) => pickAccount(+e.target.value));
-    $("#btnMore").addEventListener("click", () => loadMedia(true));
-    $("#btnFind").addEventListener("click", findPost);
-    $("#postUrl").addEventListener("keydown", (e) => { if (e.key === "Enter") findPost(); });
-    $("#posts").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) choosePost(S.media[+b.dataset.i]); });
-    $("#btnLoad").addEventListener("click", loadComments);
     $("#btnPaste").addEventListener("click", usePaste);
-    $("#btnAs").addEventListener("click", loadAs);
-    $("#asKey").addEventListener("keydown", (e) => { if (e.key === "Enter") loadAs(); });
-    $("#asShow").addEventListener("click", () => { const i = $("#asKey"); i.type = i.type === "password" ? "text" : "password"; });
-    $("#asList").addEventListener("click", (e) => { const b = e.target.closest("[data-as]"); if (b) openAs(+b.dataset.as); });
-    $("#btnAsRawCopy").addEventListener("click", () => copyText($("#asRaw").textContent));
-    $("#csvFile").addEventListener("change", async (e) => { const f = e.target.files[0]; if (f) { $("#pasteTxt").value = await f.text(); usePaste(); } e.target.value = ""; });
+    const loadCsvFile = async (f) => { if (!f) return; $("#pasteTxt").value = await f.text(); usePaste(); };
+    $("#csvFile").addEventListener("change", async (e) => { await loadCsvFile(e.target.files[0]); e.target.value = ""; });
+    const cdrop = $("#csvDrop");
+    ["dragenter", "dragover"].forEach((ev) => cdrop.addEventListener(ev, (e) => { e.preventDefault(); cdrop.classList.add("over"); }));
+    ["dragleave", "drop"].forEach((ev) => cdrop.addEventListener(ev, (e) => { e.preventDefault(); cdrop.classList.remove("over"); }));
+    cdrop.addEventListener("drop", (e) => loadCsvFile(e.dataTransfer.files[0]));
     $("#btnDemo").addEventListener("click", demo);
 
     // rules
@@ -1218,6 +981,10 @@
     });
     $("#storyAlts").addEventListener("change", (e) => { STORY.alts = e.target.checked; store.set("ec_story_alts", STORY.alts); queueStory(); });
     $("#btnStoryDl").addEventListener("click", downloadStory);
+    $("#btnVid").addEventListener("click", renderVideo);
+    $("#btnVidCancel").addEventListener("click", () => { if (VID.ctrl) VID.ctrl.abort(); });
+    $("#btnVidDl").addEventListener("click", downloadVideo);
+    $("#btnVidShare").addEventListener("click", shareVideo);
     let renameT = 0;
     const rename = () => {
       if (!S.result) return;
@@ -1237,14 +1004,11 @@
   function init() {
     if (BRAND.name) $("#brandName").textContent = BRAND.name;
     if (BRAND.logo) $$("img[src='assets/logo.jpg']").forEach((i) => { i.src = BRAND.logo; });
-    const askey = store.get("ec_askey", "");
-    if (askey) { $("#asKey").value = askey; $("#asRemember").checked = true; }
-    const saved = store.get("ec_token", "");
-    if (saved) { $("#tok").value = saved; $("#tokRemember").checked = true; }
+    store.del("ec_token"); store.del("ec_askey");
     const d = store.get("ec_draw", null);
     if (d) {
       $("#dTitle").value = d.title || ""; $("#dPrize").value = d.prize || "";
-      $("#dWinners").value = d.w || 1; $("#dAlts").value = d.a ?? 2; $("#dCount").value = d.c ?? 3;
+      $("#dWinners").value = d.w || 1; $("#dAlts").value = d.a ?? 2; $("#dCount").value = d.c ?? 5;
       $("#dSound").checked = d.snd !== false; $("#dShowC").checked = d.sc !== false;
     }
     $("#pasteHost").placeholder = BRAND.instagram || "";
@@ -1252,9 +1016,16 @@
     $$("#storyStyle button").forEach((x) => x.classList.toggle("on", x.dataset.style === STORY.style));
     if (canShareFiles()) $("#btnStoryShare").classList.remove("hidden");
     applyLang(); bind(); renderNav();
+    const imp = store.get("ec_import", null);
+    if (imp && Array.isArray(imp.comments) && imp.comments.length) {
+      store.del("ec_import");
+      setSource(imp.comments.map((c) => ({ id: c.id, user: cleanUser(c.user), text: c.text || "", ts: c.ts || null, likes: c.likes || 0, reply: !!c.reply })), { kind: "paste", host: cleanUser(imp.host), permalink: imp.permalink || "", caption: "" });
+      go(2);
+      if (location.hash === "#import") history.replaceState(null, "", location.pathname);
+    }
   }
   init();
 
   // exposed for automated tests only
-  window.__giveaway = { sha256, makeRng, parseComments, findEntries, computeEntries, state: S };
+  window.__giveaway = { sha256, makeRng, parseComments, computeEntries, state: S };
 })();

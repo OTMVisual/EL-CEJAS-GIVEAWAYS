@@ -1,110 +1,107 @@
 # El Cejas Giveaways
 
-An Instagram giveaway picker for **El Cejas Meat Market**. Load every comment from a post, filter entries, draw winners live, share them as a 9:16 Instagram Story, and get a results certificate with a fairness proof.
+An Instagram giveaway picker for **El Cejas Meat Market**. Collect the comments from a post as a CSV, filter the entries, draw winners live, and share the result as an Instagram Story image or video.
 
-It's one static web page: no server, no build step, no dependencies. Host it free on GitHub Pages.
+It's a static website: no server, no build step, no accounts, no API keys. Host it free on GitHub Pages.
+
+## How it works
+
+1. **Get the comments.** Open the **CSV export** page and use the **Auto-collector** on your Instagram post. It presses "load more comments" for you until every comment is showing, then downloads a CSV.
+2. **Drop the CSV** into the giveaway tool.
+3. **Set the rules**: tagged friends, required words, deadline, excluded accounts, entries per person.
+4. **Draw** live with a countdown (up to 60 seconds), spinning names and confetti.
+5. **Share** the certificate, a 9:16 Story image, or a **Story video** of the whole draw.
 
 ## Features
 
 | | |
 |---|---|
-| **Instagram API** | Paste your access token, pick the post from a grid or paste its link, and every comment is loaded (replies optional). Works with both *Instagram Login* tokens (`IGAA…`) and *Facebook Login* tokens (`EAA…`), detected automatically. |
-| **Instagram Story image** | A 1080×1920 (9:16) winners image with your logo, giveaway name, prize and winners. Three styles (Red, Black, Light), optional alternates. On a phone, **Share to Instagram** opens Instagram directly; on a computer, **Download image**. |
-| **Name your giveaway** | Set the giveaway name and prize before the draw, and edit them on the Results page any time. The certificate and Story update instantly. |
-| **Rules** | Minimum tagged friends, "each friend counts once", required words or hashtags, deadline, replies on/off, excluded accounts, host auto-excluded. |
+| **CSV in** | Drop or paste a CSV from the exporter, AppSorteos, Instaloader or any spreadsheet. Comma, semicolon and tab files are detected automatically. |
+| **Rules** | Minimum tagged friends, "each friend counts once", required words or hashtags, deadline, replies on/off, excluded accounts, your own account left out. |
 | **Entries** | 1 per person, 1 per comment, or 1 per group of tags, with a per-person cap. |
-| **Live draw** | Full-screen stage with your logo, countdown, spinning names, winner ticket, confetti and sound. Built for going live or screen-recording. |
-| **Winners & alternates** | Verify or disqualify each winner. A disqualified winner is automatically replaced by the next alternate. |
-| **Certificate** | Printable or PDF results page, Copy as text, CSV of winners and of all participants. |
-| **Fairness proof** | Winners come from `crypto.getRandomValues` and a SHA-256 seeded generator. Every draw shows its seed and a fingerprint of the entry list, so anyone can re-check it. |
-| **Bilingual** | English and Spanish, with one-tap switching. |
-| **AppSorteos API** | Paste your AppSorteos API key (AppSorteos → API Keys, starts with `pk_`) to list your AppSorteos giveaways, raffles and promotions and load their entries. Uses `https://app-sorteos.com/api/v2` with the `X-API-KEY` header. |
-| **Also works without the API** | Paste comments or upload a CSV, or try the demo. |
-| **History** | Past draws are saved in your browser. |
+| **Live draw** | Full-screen stage with your logo, countdown up to 60 s, spinning names, winner ticket, confetti and sound. |
+| **Winners & alternates** | Verify or disqualify each winner; the next alternate takes their place automatically. |
+| **Name your giveaway** | Set the name and prize before the draw and edit them any time on the Results page. |
+| **Story image** | 1080×1920 PNG of the winners in Red, Black or Light style. |
+| **Story video** | The countdown, spin and reveal as a vertical MP4 with sound, made in your browser. |
+| **Certificate** | Printable / PDF results page, copy as text, CSV of winners and participants. |
+| **Fairness proof** | Winners come from `crypto.getRandomValues` and a SHA-256 seeded generator. Each draw shows its seed and a fingerprint of the entry list, so anyone can re-check it. |
+| **Bilingual** | English and Spanish. |
 
-## Put it on GitHub (5 minutes)
+## Story video settings
 
-1. Create a new repository on GitHub, for example `elcejas-giveaways`.
-2. Upload every file in this folder, keeping the folder structure (`index.html`, `css/`, `js/`, `assets/`, `.github/`).
-   With git:
-   ```bash
-   git init
-   git add .
-   git commit -m "El Cejas Giveaways"
-   git branch -M main
-   git remote add origin https://github.com/YOUR-USER/elcejas-giveaways.git
-   git push -u origin main
-   ```
-3. On GitHub, open **Settings → Pages** and under **Source** choose **GitHub Actions**. The included workflow publishes the site on every push.
-4. Your tool goes live at `https://YOUR-USER.github.io/elcejas-giveaways/`.
+The video is encoded frame by frame in the browser (WebCodecs + the open-source [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT, included in `js/vendor/`) using Instagram's recommended Story format:
 
-You can also just double-click `index.html` to run it on your own computer.
+| Setting | Value |
+|---|---|
+| Size | 1080 × 1920 (9:16) |
+| Frame rate | 30 fps, constant |
+| Video | H.264 High profile, ~8 Mbps, keyframe every 15 frames (half the frame rate) |
+| Audio | AAC-LC, 128 kbps, 48 kHz stereo |
+| Container | MP4 with the index at the start ("fast start") |
+| Length | Always under 60 seconds (one Story card); long countdowns are shortened in the video |
 
-> **Never commit your access token.** The token is typed into the page at run time and stays in your browser. `.gitignore` also blocks common token and export file names.
+Text stays inside Instagram's safe zones so the profile bar and reply box don't cover it. Rendering takes a few seconds in Chrome, Edge or Safari 16.4+. On a phone, **Share to Instagram** opens the share sheet; on a computer, **Download video** and send it to your phone. Browsers without WebCodecs (older Firefox) record in real time instead and may save WebM; use Chrome or Safari for MP4.
 
-## Getting an Instagram access token
+## Comment exporter (CSV)
 
-The Instagram API only works for **Business** or **Creator** accounts, and only for **your own** posts.
+Open **export.html** (or **CSV export** in the giveaway header).
 
-**Option A: Instagram Login (simplest)**
-1. Go to [developers.facebook.com](https://developers.facebook.com/), click **My Apps → Create App**, and choose the *Business* type.
-2. Add the **Instagram** product and open **API setup with Instagram login**.
-3. Add your Instagram account and click **Generate token**. Make sure `instagram_business_basic` and `instagram_business_manage_comments` are on.
-4. Copy the token (starts with `IGAA`) and paste it into the tool.
+| Tab | What it does |
+|---|---|
+| **Auto-collector** | A one-click bookmark that runs on instagram.com in your own logged-in browser. It keeps pressing ⊕ (load more comments) and "View replies" until everything is showing, then downloads a CSV. Works on any post you can see. |
+| **Convert a file** | Turns files from other tools into clean CSVs: Instaloader's `*_comments.json`, most JSON exports, and CSV. You can also paste. |
 
-**Option B: Facebook Login (Graph API Explorer)**
-1. Your Instagram account must be linked to a Facebook Page.
-2. Open the [Graph API Explorer](https://developers.facebook.com/tools/explorer/), pick your app, and add the permissions `instagram_basic`, `instagram_manage_comments`, `pages_show_list` and `pages_read_engagement`.
-3. Click **Generate Access Token**, approve, and paste the token (starts with `EAA`) into the tool.
+**Downloads:** Comments CSV (user, comment, tags, likes, reply flag, date, links), Unique users CSV (one row per person with comment and tag counts), Giveaway CSV (`username,comment,date`) and JSON. Pick `;` as the separator for Excel in Spanish. **Run a giveaway with these comments** sends everything straight to the giveaway tool.
 
-Tokens from the Explorer expire in about an hour. For a long-lived token (60 days), use Meta's [access token debugger](https://developers.facebook.com/tools/debug/accesstoken/) → *Extend access token*.
+**Auto-collector setup:** drag the *El Cejas Collector* button to your bookmarks bar, open the Instagram post, click the bookmark. Safari or no bookmarks bar: use *Copy script* and paste it into the browser's JavaScript console. It pauses randomly between clicks, but it's still automated clicking on Instagram, so use it on your own giveaway posts and not nonstop. If Instagram redesigns its page, the collector may need an update.
 
-## Using your AppSorteos API key
+## Put it on GitHub
 
-1. In AppSorteos, open **API Keys** and copy the key (starts with `pk_`).
-2. In the tool, choose **AppSorteos**, paste the key and click **Load my giveaways**.
-3. Tap a giveaway, raffle or promotion to load its entries, then continue to Rules and Draw as normal.
+1. Create a repository (for example `EL-CEJAS-GIVEAWAYS`) and upload everything in this folder, keeping the folders (`index.html`, `export.html`, `css/`, `js/`, `assets/`, `.nojekyll`).
+2. **Settings → Pages → Source: Deploy from a branch → main → / (root) → Save.**
+3. After a minute it's live at `https://YOUR-USER.github.io/REPO-NAME/`.
 
-Notes:
-- AppSorteos's public API documentation only lists the endpoints (`/giveaways`, `/raffles`, `/raffles/{id}`, `/promotions`, `/promotions/{id}/leads`), not every data field. The tool detects participant lists automatically. If it can't find them, open **Show what AppSorteos sent** and share that text (your key is never included).
-- If AppSorteos doesn't allow other websites to read its API from the browser, the tool says so. In that case, export the participants from AppSorteos and upload the file under **Paste / CSV**.
-- Never commit your key to the repository. It's typed into the page and stays in your browser.
+You can also double-click `index.html` to run it on your own computer.
 
 ## How a draw is checked
 
 1. The entry list (each username and their number of entries, sorted) is hashed with SHA-256. That's the **fingerprint**.
-2. A 128-bit random **seed** is generated with `crypto.getRandomValues`.
-3. Winners are picked with SHA-256(`seed:fingerprint:counter`) as the random source, using rejection sampling so there's no bias.
-4. Seed + fingerprint are printed on the certificate. Re-running with the same participants CSV and seed gives the same winners.
+2. A 128-bit random **seed** comes from `crypto.getRandomValues`.
+3. Winners are picked with SHA-256(`seed:fingerprint:counter`) as the random source, with rejection sampling so there's no bias.
+4. Seed and fingerprint are printed on the certificate. Re-running with the same participants CSV and seed gives the same winners.
 
 ## Customize
 
-Edit `js/config.js` to change the business name, logo, default Instagram username, language and API version. Replace `assets/logo.jpg` with your own square logo, then regenerate `js/logo-data.js` (used to draw the Story image) with:
+Edit `js/config.js` for the business name, logo and Instagram username. Replace `assets/logo.jpg` with your own square logo, then regenerate `js/logo-data.js` (used for the Story image and video):
 
 ```bash
 python3 -c "import base64;d=base64.b64encode(open('assets/logo.jpg','rb').read()).decode();open('js/logo-data.js','w').write('window.LOGO_DATA = \"data:image/jpeg;base64,'+d+'\";\n')"
 ```
 
- Colors live at the top of `css/styles.css`, and all text is in `js/i18n.js` (English + Spanish).
+Colors are at the top of `css/styles.css`; all text is in `js/i18n.js` (English + Spanish).
 
 ## Files
 
 ```
-index.html               page + custom SVG icon set
+index.html               giveaway tool + custom SVG icon set
+export.html              comment exporter (Auto-collector, file converter)
 css/styles.css           styles (brand colors at the top)
-js/config.js             brand & settings
+js/config.js             brand settings
 js/i18n.js               English / Spanish text
-js/app.js                app logic
-js/logo-data.js          logo embedded for the Story image
-assets/logo.jpg          El Cejas logo
-assets/favicon.svg       browser tab icon
-.github/workflows/       GitHub Pages deploy
+js/app.js                giveaway logic, Story image
+js/video.js              Story video renderer
+js/export.js             exporter logic
+js/collector.js          Auto-collector bookmarklet
+js/logo-data.js          logo embedded for image/video export
+js/vendor/mp4-muxer.js   MP4 muxer (MIT, by Vanilagy)
+assets/                  logo and favicon
 ```
 
 ## Privacy
 
-Everything runs in your browser. Comments and results are never uploaded anywhere. The access token is only sent to Instagram's own API (`graph.instagram.com` / `graph.facebook.com`), and is saved on the device only if you turn on **Remember on this device**.
+Everything runs in your browser. Comments, results and videos are never uploaded anywhere.
 
 ## License
 
-Code: MIT. The El Cejas name and logo belong to El Cejas Meat Market.
+Code: MIT. `js/vendor/mp4-muxer.js` is MIT (see `js/vendor/mp4-muxer.LICENSE`). The El Cejas name and logo belong to El Cejas Meat Market.

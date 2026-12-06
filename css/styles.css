@@ -369,3 +369,32 @@ footer{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px) 110px;color:var(--
 .asitem .grow{min-width:0}
 .asitem b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 pre.raw{margin:10px 14px 14px;max-height:300px;overflow:auto;padding:12px;border-radius:10px;background:#000;color:#ddd;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* ---------- exporter ---------- */
+.dlgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dl{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;border:1px solid var(--line-2);background:var(--card-2);cursor:pointer;color:var(--ink)}
+.dl:hover{border-color:var(--red);background:rgb(212 42 58 / 12%)}
+.dl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dl .i{color:#ff6b78}
+.dl span{font-size:12.5px;color:var(--dim)}
+
+@media (width <= 900px){.dlgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media (width <= 420px){.dlgrid{grid-template-columns:minmax(0,1fr)}}
+.post .tick{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff}
+.steps-list{margin:0;padding:0 0 0 22px;display:grid;gap:14px}
+.steps-list li{padding-left:4px}
+.steps-list b{display:block;font-family:var(--f-head);font-size:17px;letter-spacing:.02em}
+.steps-list span{display:block;color:var(--mute);font-size:14px}
+.steps-list .small{margin-top:6px}
+.bmk{cursor:grab}
+
+@media (width <= 520px){.exlink span{display:none}}
+.drop.big{padding:44px 22px;gap:10px}
+.drop.big .i{width:40px;height:40px}
+.drop.big b{font:600 22px var(--f-head);letter-spacing:.02em}
+.pastein{padding:0 14px 14px}
+.vidbox{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.storyframe video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.spec{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:12px;color:var(--dim)}
+.spec .i{color:var(--ok);margin-top:1px}

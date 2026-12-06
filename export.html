@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Cejas Comment Exporter</title>
+<meta name="description" content="Collect every Instagram comment from a post and export it to CSV: all comments, unique users, and a giveaway-ready file.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Yellowtail&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 19 4M15.5 7.5l2.5 2.5M13.5 9.5l2 2"/><circle cx="7.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 16H9.5L4 20.5V5.5A1.5 1.5 0 0 1 5 4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18.2 14.4A6 6 0 0 1 21.5 20"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9.5 9.5V20"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7 10.5l5 5 5-5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.5" height="14" rx="1"/><rect x="14" y="5" width="3.5" height="14" rx="1"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.6 2.6M15.4 15.4 18 18M6 18l2.6-2.6M15.4 8.6 18 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.jpg" alt="El Cejas Meat Market logo">
+      <div><b id="brandName">El Cejas</b><span data-x="sub">Comment exporter</span></div>
+    </a>
+    <div class="grow"></div>
+    <a class="btn sm ghost exlink" href="index.html"><svg class="i sm"><use href="#i-ticket"/></svg><span data-x="toGiveaway">Giveaways</span></a>
+    <button class="lang" id="langBtn" type="button" aria-label="Language"><svg class="i sm"><use href="#i-globe"/></svg><span id="langLbl">ES</span></button>
+  </div>
+</header>
+
+<main>
+  <div class="head"><div><h2 data-x="h">Export Instagram comments to CSV</h2><p data-x="p">Collect every comment from any Instagram post, thousands at a time, and download clean spreadsheets.</p></div></div>
+
+  <div class="seg mb14" id="modeSeg" role="group" aria-label="Source">
+    <button type="button" class="on" data-mode="col"><svg class="i"><use href="#i-spark"/></svg><span data-x="mCol">Auto-collector</span></button>
+    <button type="button" data-mode="file"><svg class="i"><use href="#i-upload"/></svg><span data-x="mFile">Convert a file</span></button>
+  </div>
+
+  <!-- AUTO-COLLECTOR -->
+  <div id="modeCol">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-spark"/></svg></span><div><h3 data-x="colH">Auto-collector: get every comment from any post</h3><p data-x="colP">Runs on instagram.com in your own browser. It keeps pressing ⊕ (load more) and "View replies" until every comment is showing, then gives you a CSV.</p></div></div>
+      <ol class="steps-list">
+        <li><b data-x="c1">Install it once</b><span data-x="c1s">Drag this button to your bookmarks bar (Chrome, Edge or Safari on a computer):</span>
+          <div class="row mt10"><a class="btn primary bmk" id="bmk" href="#" draggable="true"><svg class="i"><use href="#i-spark"/></svg><span data-x="bmk">El Cejas Collector</span></a><button class="btn sm" id="btnCopyCol" type="button"><svg class="i sm"><use href="#i-file"/></svg><span data-x="copyScript">Copy script instead</span></button></div>
+          <span class="small dim" data-x="c1h">Bookmarks bar hidden? Chrome: Ctrl/Cmd + Shift + B. Safari: View → Show Favorites Bar.</span></li>
+        <li><b data-x="c2">Open the post</b><span data-x="c2s">Log in to instagram.com and open the post or reel link, for example instagram.com/p/…</span></li>
+        <li><b data-x="c3">Click the bookmark</b><span data-x="c3s">A small El Cejas panel appears and starts collecting. Keep the tab open. 400 comments take about 1–3 minutes.</span></li>
+        <li><b data-x="c4">Download the CSV</b><span data-x="c4s">When it says Done, press Download CSV, then drop the file in "Convert a file" here (or upload it in the giveaway tool).</span></li>
+      </ol>
+      <details class="how"><summary><svg class="i sm"><use href="#i-info"/></svg><span data-x="colAlt">Using the copied script (Safari or no bookmarks bar)</span></summary>
+        <ol><li data-x="alt1">Chrome / Edge: on the Instagram post press F12 (Mac: Cmd + Option + J), open Console, paste the script and press Enter.</li><li data-x="alt2">Safari: Settings → Advanced → turn on "Show features for web developers", then Develop → Show JavaScript Console, paste and press Enter.</li><li data-x="alt3">If the browser asks you to type "allow pasting", type it and paste again.</li></ol>
+      </details>
+      <div class="note warn mt12"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><div data-x="colWarn">This clicks Instagram's page for you, so use it on your own giveaway posts and not nonstop. It pauses randomly between clicks to behave like a person. If Instagram changes its page design, it may need an update.</div></div>
+    </div>
+  </div>
+
+  <!-- FILE -->
+  <div id="modeFile" class="hidden">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-file"/></svg></span><div><h3 data-x="fileH">Convert comments from another tool</h3><p data-x="fileP">Works with Instaloader's *_comments.json, most JSON comment exports, and CSV files.</p></div></div>
+      <label class="drop" id="drop" for="files">
+        <svg class="i lg"><use href="#i-upload"/></svg>
+        <b data-x="dropB">Drop files here</b>
+        <span class="small" data-x="dropS">or tap to choose · JSON or CSV · several files are merged</span>
+      </label>
+      <input type="file" id="files" class="sr" multiple accept=".json,.csv,.txt,.tsv">
+      <label class="f mt14" for="pasteBox" data-x="pasteL">Or paste copied CSV / JSON</label>
+      <textarea class="input" id="pasteBox" rows="4" placeholder="username,comment,date"></textarea>
+      <div class="row mt10"><div class="grow"></div><button class="btn" id="btnPasteConv" type="button"><svg class="i"><use href="#i-check"/></svg><span data-x="convert">Convert</span></button></div>
+      <details class="how"><summary><svg class="i sm"><use href="#i-info"/></svg><span data-x="howH">Using Instaloader (open source)</span></summary>
+        <ol><li data-x="how1">Install Python, then run: pip install instaloader</li><li data-x="how2">Run: instaloader --login YOUR_USERNAME --comments --no-pictures --no-videos -- -SHORTCODE (the code after /p/ in the post link).</li><li data-x="how3">Upload the file ending in _comments.json from the folder it creates.</li><li data-x="how4">Heads-up: scrapers log in as you and Instagram may limit or flag the account. The Instagram API tab is the safe option.</li></ol>
+      </details>
+      <div id="fileMsg" class="mt12"></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card hidden" id="resCard">
+    <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-table"/></svg></span><div><h3 data-x="resH">Your data</h3><p id="resSub"></p></div></div>
+    <div class="stats" id="stats"></div>
+    <div class="grid2">
+      <div><label class="f" for="sep" data-x="sepL">Separator</label>
+        <select class="input" id="sep"><option value=",">, (comma, Google Sheets / US Excel)</option><option value=";">; (semicolon, Excel in Spanish / Europe)</option><option value="&#9;">Tab</option></select>
+      </div>
+      <div><label class="f" for="dedupe" data-x="dupL">Comments file</label>
+        <select class="input" id="dedupe"><option value="all" data-x="dupAll">Every comment</option><option value="first" data-x="dupFirst">First comment per user only</option></select>
+      </div>
+    </div>
+    <div class="dlgrid mt14">
+      <button class="dl" id="dlComments" type="button"><svg class="i lg"><use href="#i-chat"/></svg><b data-x="dlC">Comments CSV</b><span data-x="dlCs">Every comment with user, text, tags, likes, date and link</span></button>
+      <button class="dl" id="dlUsers" type="button"><svg class="i lg"><use href="#i-users"/></svg><b data-x="dlU">Unique users CSV</b><span data-x="dlUs">One row per person with comment and tag counts</span></button>
+      <button class="dl" id="dlGive" type="button"><svg class="i lg"><use href="#i-ticket"/></svg><b data-x="dlG">Giveaway CSV</b><span data-x="dlGs">username, comment, date (works with the giveaway tool and AppSorteos-style imports)</span></button>
+      <button class="dl" id="dlJson" type="button"><svg class="i lg"><use href="#i-file"/></svg><b>JSON</b><span data-x="dlJs">Full raw data for developers</span></button>
+    </div>
+    <div class="row mt14"><button class="btn primary" id="btnUse" type="button"><svg class="i"><use href="#i-ticket"/></svg><span data-x="use">Run a giveaway with these comments</span></button></div>
+    <div class="tbar mt14">
+      <div class="inwrap grow fb200"><svg class="i"><use href="#i-search"/></svg><input class="input" id="q" type="search" placeholder="Search"></div>
+      <span class="small dim" id="shown"></span>
+    </div>
+    <div class="tblwrap"><table class="tbl stack" id="tbl"></table></div>
+  </div>
+</main>
+
+<footer><span data-x="foot">Open source (MIT). Everything runs in your browser; comments are never uploaded anywhere.</span></footer>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/collector.js"></script>
+<script src="js/export.js"></script>
+</body>
+</html>

@@ -60,6 +60,7 @@
     <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
     <symbol id="i-story" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="11" r="3.2" stroke-dasharray="2.2 1.6"/><path d="M10 18.5h4"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8.5h18M3 15.5h18M7.5 4v4.5M12 4v4.5M16.5 4v4.5M7.5 15.5V20M12 15.5V20M16.5 15.5V20"/><path d="m10.5 10.3 3.2 1.7-3.2 1.7z" fill="currentColor"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
   </defs>
 </svg>
@@ -71,6 +72,7 @@
       <div><b id="brandName">El Cejas</b><span data-i18n="appName">Giveaways</span></div>
     </a>
     <div class="grow"></div>
+    <a class="btn sm ghost exlink" href="export.html"><svg class="i sm"><use href="#i-download"/></svg><span data-i18n="exporter">CSV export</span></a>
     <button class="lang" id="langBtn" type="button" aria-label="Language"><svg class="i sm"><use href="#i-globe"/></svg><span id="langLbl">ES</span></button>
     <button class="iconbtn" id="histBtn" type="button" data-i18n-title="history" title="History" aria-label="History"><svg class="i"><use href="#i-history"/></svg></button>
   </div>
@@ -88,106 +90,29 @@
 <main>
 <!-- ================= STEP 1: SOURCE ================= -->
 <section class="panel on" id="p1">
-  <div class="head"><div><h2 data-i18n="p1h">Load your giveaway post</h2><p data-i18n="p1p">Connect Instagram with your API token and pick the post. Every comment is pulled in automatically, replies included if you want them.</p></div></div>
+  <div class="head"><div><h2 data-i18n="p1h">Add the comments</h2><p data-i18n="p1p">Drop the CSV file with your post's comments. Every row becomes an entry you can filter in the next step.</p></div></div>
 
-  <div class="seg mb14" id="srcSeg" role="tablist">
-    <button type="button" class="on" data-src="api"><svg class="i"><use href="#i-cam"/></svg><span data-i18n="srcApi">Instagram API</span></button>
-    <button type="button" data-src="as"><svg class="i"><use href="#i-ticket"/></svg><span>AppSorteos</span></button>
-    <button type="button" data-src="paste"><svg class="i"><use href="#i-file"/></svg><span data-i18n="srcPaste">Paste / CSV</span></button>
-    <button type="button" data-src="demo"><svg class="i"><use href="#i-spark"/></svg><span data-i18n="srcDemo">Try a demo</span></button>
-  </div>
+  <div class="card" id="srcPaste">
+    <label class="drop big" id="csvDrop" for="csvFile">
+      <svg class="i lg"><use href="#i-upload"/></svg>
+      <b data-i18n="dropCsv">Drop your CSV here</b>
+      <span class="small" data-i18n="dropCsvS">or tap to choose a file · from the CSV exporter, AppSorteos or any spreadsheet</span>
+    </label>
+    <input type="file" id="csvFile" accept=".csv,.txt,.tsv" class="sr">
+    <div class="row mt12 center small mute"><span data-i18n="noCsv">No CSV yet?</span><a href="export.html" data-i18n="getCsv">Get every comment with the Auto-collector →</a></div>
 
-  <!-- API -->
-  <div id="srcApi">
-    <div class="card">
-      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-key"/></svg></span><div><h3 data-i18n="tokH">Instagram access token</h3><p data-i18n="tokP">Stays in this browser. It's only sent to Instagram's own servers.</p></div></div>
-      <div id="connectBox">
-        <div class="row">
-          <div class="inwrap grow fb280">
-            <svg class="i"><use href="#i-lock"/></svg>
-            <input class="input" id="tok" type="password" autocomplete="new-password" spellcheck="false" data-i18n-ph="tokPh" placeholder="Paste your access token (IGAA… or EAA…)">
-            <button class="iconbtn" type="button" id="tokShow" aria-label="Show token"><svg class="i"><use href="#i-eye"/></svg></button>
-          </div>
-          <button class="btn primary" id="btnConnect" type="button"><svg class="i"><use href="#i-link"/></svg><span data-i18n="connect">Connect</span></button>
-        </div>
-        <label class="switch pb0"><input type="checkbox" id="tokRemember"><span><b data-i18n="remember">Remember on this device</b><small data-i18n="rememberS">Only turn on for your own computer or phone.</small></span></label>
-        <details class="how"><summary><svg class="i sm"><use href="#i-info"/></svg><span data-i18n="howTok">Where do I get a token?</span></summary>
-          <ol><li data-i18n="howTok1">Your Instagram must be a Business or Creator account.</li><li data-i18n="howTok2">In Meta for Developers, create an app and add the Instagram product.</li><li data-i18n="howTok3">Generate a token with comment permissions (instagram_business_basic + instagram_business_manage_comments, or instagram_basic + instagram_manage_comments + pages_show_list).</li><li data-i18n="howTok4">Paste it above. The README on GitHub has the full guide.</li></ol>
-        </details>
+    <details class="how" id="pasteBoxWrap"><summary><svg class="i sm"><use href="#i-file"/></svg><span data-i18n="pasteInstead">Paste comments instead</span></summary>
+      <div class="pastein">
+        <textarea class="input" id="pasteTxt" rows="7" placeholder="username,comment&#10;maria_lopez,@juan.r @ana_g I want it!&#10;carlos.mx,@pedro22 @luisa.v let's go"></textarea>
+        <div class="row mt10"><div class="grow"></div><button class="btn primary" id="btnPaste" type="button"><svg class="i"><use href="#i-check"/></svg><span data-i18n="useThese">Use these comments</span></button></div>
       </div>
-      <div id="acctBox" class="hidden">
-        <div class="row">
-          <div class="acct grow" id="acctChip"></div>
-          <select class="input hidden wauto" id="acctSel"></select>
-          <button class="btn ghost sm" id="btnDisconnect" type="button"><svg class="i sm"><use href="#i-x"/></svg><span data-i18n="disconnect">Disconnect</span></button>
-        </div>
-      </div>
-      <div id="apiMsg" class="mt12"></div>
-    </div>
+    </details>
 
-    <div class="card hidden" id="postCard">
-      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-cam"/></svg></span><div><h3 data-i18n="postH">Choose the post</h3><p data-i18n="postP">Paste the post link or tap it below.</p></div></div>
-      <div class="row">
-        <div class="inwrap grow fb280"><svg class="i"><use href="#i-link"/></svg><input class="input" id="postUrl" type="url" inputmode="url" data-i18n-ph="postPh" placeholder="https://www.instagram.com/p/…"></div>
-        <button class="btn" id="btnFind" type="button"><svg class="i"><use href="#i-search"/></svg><span data-i18n="find">Find post</span></button>
-      </div>
-      <div class="posts" id="posts"></div>
-      <div class="row center mt12"><button class="btn sm ghost hidden" id="btnMore" type="button"><svg class="i sm"><use href="#i-refresh"/></svg><span data-i18n="more">Load more posts</span></button></div>
+    <div class="grid2 mt14">
+      <div><label class="f" for="pasteHost" data-i18n="hostAcc">Your Instagram username</label><div class="inwrap"><svg class="i"><use href="#i-at"/></svg><input class="input" id="pasteHost" type="text" placeholder="elcejasmeatmarket" autocomplete="off"></div><p class="hint" data-i18n="hostHint">Your own comments are left out of the draw.</p></div>
+      <div><label class="f" for="pasteUrl" data-i18n="postLink">Post link (optional)</label><div class="inwrap"><svg class="i"><use href="#i-link"/></svg><input class="input" id="pasteUrl" type="text" placeholder="https://www.instagram.com/p/…"></div><p class="hint" data-i18n="postHint">Printed on the certificate.</p></div>
     </div>
-
-    <div class="card hidden" id="loadCard">
-      <div class="chosen" id="chosen"></div>
-      <label class="switch"><input type="checkbox" id="optReplies"><span><b data-i18n="incReplies">Also load replies</b><small data-i18n="incRepliesS">Replies to comments can count as entries if you allow it in Rules.</small></span></label>
-      <button class="btn primary big full" id="btnLoad" type="button"><svg class="i lg"><use href="#i-download"/></svg><span data-i18n="loadC">Load all comments</span></button>
-      <div class="bar hidden" id="loadBar"><i></i></div>
-      <p class="hint" id="loadTxt"></p>
-    </div>
-  </div>
-
-  <!-- APPSORTEOS -->
-  <div id="srcAs" class="hidden">
-    <div class="card">
-      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-key"/></svg></span><div><h3 data-i18n="asH">AppSorteos API key</h3><p data-i18n="asP">Find it in AppSorteos → API Keys. It starts with pk_.</p></div></div>
-      <div class="row">
-        <div class="inwrap grow fb280"><svg class="i"><use href="#i-lock"/></svg><input class="input" id="asKey" type="password" autocomplete="new-password" spellcheck="false" placeholder="pk_…"><button class="iconbtn" type="button" id="asShow" aria-label="Show key"><svg class="i"><use href="#i-eye"/></svg></button></div>
-        <button class="btn primary" id="btnAs" type="button"><svg class="i"><use href="#i-download"/></svg><span data-i18n="asLoad">Load my giveaways</span></button>
-      </div>
-      <label class="switch pb0"><input type="checkbox" id="asRemember"><span><b data-i18n="remember">Remember on this device</b><small data-i18n="rememberS">Only turn on for your own computer or phone.</small></span></label>
-      <div id="asMsg" class="mt12"></div>
-      <div class="aslist" id="asList"></div>
-      <details class="how hidden" id="asRawBox"><summary><svg class="i sm"><use href="#i-file"/></svg><span data-i18n="asRaw">Show what AppSorteos sent</span></summary>
-        <div class="row mt10"><button class="btn sm" id="btnAsRawCopy" type="button"><svg class="i sm"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button><span class="small dim" data-i18n="asRawS">Your key is never included. Send this to your developer if entries aren't detected.</span></div>
-        <pre class="raw" id="asRaw"></pre>
-      </details>
-    </div>
-  </div>
-
-  <!-- PASTE -->
-  <div id="srcPaste" class="hidden">
-    <div class="card">
-      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-file"/></svg></span><div><h3 data-i18n="pasteH">Paste comments or upload a CSV</h3><p data-i18n="pasteP">One comment per line: username: comment. A CSV needs a username column and a text column.</p></div></div>
-      <div class="grid2">
-        <div><label class="f" for="pasteHost" data-i18n="hostAcc">Your Instagram username</label><div class="inwrap"><svg class="i"><use href="#i-at"/></svg><input class="input" id="pasteHost" type="text" placeholder="elcejasmeatmarket" autocomplete="off"></div></div>
-        <div><label class="f" for="pasteUrl" data-i18n="postLink">Post link (optional)</label><div class="inwrap"><svg class="i"><use href="#i-link"/></svg><input class="input" id="pasteUrl" type="text" placeholder="https://www.instagram.com/p/…"></div></div>
-      </div>
-      <label class="f mt14" for="pasteTxt" data-i18n="commentsLbl">Comments</label>
-      <textarea class="input" id="pasteTxt" rows="8" placeholder="maria_lopez: @juan.r @ana_g I want it!
-carlos.mx: @pedro22 @luisa.v let's go"></textarea>
-      <div class="row mt12">
-        <label class="btn" for="csvFile"><svg class="i"><use href="#i-upload"/></svg><span data-i18n="uploadCsv">Upload CSV</span></label>
-        <input type="file" id="csvFile" accept=".csv,.txt,.tsv" class="sr">
-        <div class="grow"></div>
-        <button class="btn primary" id="btnPaste" type="button"><svg class="i"><use href="#i-check"/></svg><span data-i18n="useThese">Use these comments</span></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- DEMO -->
-  <div id="srcDemo" class="hidden">
-    <div class="card">
-      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-spark"/></svg></span><div><h3 data-i18n="demoH">Practice run</h3><p data-i18n="demoP">Loads 300 made-up comments so you can try every feature before the real giveaway.</p></div></div>
-      <button class="btn primary" id="btnDemo" type="button"><svg class="i"><use href="#i-play"/></svg><span data-i18n="demoBtn">Load demo giveaway</span></button>
-    </div>
+    <div class="row mt14 center"><button class="btn ghost sm" id="btnDemo" type="button"><svg class="i sm"><use href="#i-spark"/></svg><span data-i18n="demoBtn">Try it with sample comments</span></button></div>
   </div>
 </section>
 
@@ -250,7 +175,7 @@ carlos.mx: @pedro22 @luisa.v let's go"></textarea>
         <div class="span2"><label class="f" for="dPrize" data-i18n="dPrize">Prize</label><div class="inwrap"><svg class="i"><use href="#i-gift"/></svg><input class="input" id="dPrize" type="text" maxlength="80" data-i18n-ph="dPrizePh" placeholder="$100 meat pack"></div></div>
         <div><label class="f" data-i18n="dWin">Winners</label><div class="stepper" data-for="dWinners"><button type="button" data-d="-1">−</button><input id="dWinners" type="number" min="1" max="100" value="1" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
         <div><label class="f" data-i18n="dAlt">Alternates</label><div class="stepper" data-for="dAlts"><button type="button" data-d="-1">−</button><input id="dAlts" type="number" min="0" max="50" value="2" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
-        <div><label class="f" data-i18n="dCount">Countdown (sec)</label><div class="stepper" data-for="dCount"><button type="button" data-d="-1">−</button><input id="dCount" type="number" min="0" max="10" value="3" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
+        <div><label class="f" data-i18n="dCount">Countdown (sec)</label><div class="stepper" data-for="dCount"><button type="button" data-d="-1">−</button><input id="dCount" type="number" min="0" max="60" value="5" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
         <div><label class="switch pt22"><input type="checkbox" id="dSound" checked><span><b data-i18n="dSound">Sound effects</b></span></label></div>
       </div>
       <label class="switch"><input type="checkbox" id="dShowC" checked><span><b data-i18n="dShowC">Show the winning comment</b></span></label>
@@ -300,6 +225,20 @@ carlos.mx: @pedro22 @luisa.v let's go"></textarea>
         <button class="btn" id="btnStoryDl" type="button"><svg class="i"><use href="#i-download"/></svg><span data-i18n="storyDl">Download image</span></button>
       </div>
       <p class="hint" data-i18n="storyShareTip">On your phone, Share opens Instagram directly. On a computer, download the image and send it to your phone.</p>
+
+      <div class="vidbox" id="vidBox">
+        <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-film"/></svg></span><div><h3 data-i18n="vidH">Video for Stories</h3><p data-i18n="vidP">The countdown, spin and winner reveal as a vertical video with sound.</p></div></div>
+        <div class="storyframe hidden" id="vidFrame"><video id="vidEl" playsinline controls loop muted></video></div>
+        <div class="bar hidden" id="vidBar"><i></i></div>
+        <p class="hint" id="vidTxt"></p>
+        <div class="storyacts">
+          <button class="btn primary" id="btnVid" type="button"><svg class="i"><use href="#i-film"/></svg><span data-i18n="vidMake">Render video</span></button>
+          <button class="btn hidden" id="btnVidCancel" type="button"><svg class="i"><use href="#i-x"/></svg><span data-i18n="cancel">Cancel</span></button>
+          <button class="btn primary hidden" id="btnVidShare" type="button"><svg class="i"><use href="#i-share"/></svg><span data-i18n="storyShare">Share to Instagram</span></button>
+          <button class="btn hidden" id="btnVidDl" type="button"><svg class="i"><use href="#i-download"/></svg><span data-i18n="vidDl">Download video</span></button>
+        </div>
+        <p class="spec"><svg class="i sm"><use href="#i-check"/></svg><span data-i18n="vidSpec">1080×1920 · 9:16 · 30 fps · H.264 MP4 · 8 Mbps · AAC 128 kbps · under 60 s</span></p>
+      </div>
     </aside>
   </div>
 </section>
@@ -337,6 +276,8 @@ carlos.mx: @pedro22 @luisa.v let's go"></textarea>
 <script src="js/config.js"></script>
 <script src="js/logo-data.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/vendor/mp4-muxer.js"></script>
+<script src="js/video.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
