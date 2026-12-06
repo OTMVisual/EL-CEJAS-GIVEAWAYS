@@ -49,12 +49,23 @@ Open **export.html** (or **CSV export** in the giveaway header).
 
 | Tab | What it does |
 |---|---|
-| **Auto-collector** | A one-click bookmark that runs on instagram.com in your own logged-in browser. It keeps pressing ⊕ (load more comments) and "View replies" until everything is showing, then downloads a CSV. Works on any post you can see. |
+| **Auto-collector** | Collects every comment and reply from any Instagram post you can see, in your own logged-in browser. It keeps pressing ⊕ (load more comments) and "View replies" until everything is showing, then downloads a CSV. |
 | **Convert a file** | Turns files from other tools into clean CSVs: Instaloader's `*_comments.json`, most JSON exports, and CSV. You can also paste. |
 
 **Downloads:** Comments CSV (user, comment, tags, likes, reply flag, date, links), Unique users CSV (one row per person with comment and tag counts), Giveaway CSV (`username,comment,date`) and JSON. Pick `;` as the separator for Excel in Spanish. **Run a giveaway with these comments** sends everything straight to the giveaway tool.
 
-**Auto-collector setup:** drag the *El Cejas Collector* button to your bookmarks bar, open the Instagram post, click the bookmark. Safari or no bookmarks bar: use *Copy script* and paste it into the browser's JavaScript console. It pauses randomly between clicks, but it's still automated clicking on Instagram, so use it on your own giveaway posts and not nonstop. If Instagram redesigns its page, the collector may need an update.
+### Auto-collector: Chrome / Edge extension (recommended)
+
+1. Download `assets/elcejas-collector-extension.zip` (button on the export page) and unzip it.
+2. Open `chrome://extensions` (Edge: `edge://extensions`), turn on **Developer mode**, click **Load unpacked** and pick the `elcejas-collector-extension` folder.
+3. Open the post on instagram.com. Click the red **Collect comments** button (bottom left), or the extension's toolbar icon.
+4. When the panel says **Done**, press **Download CSV**.
+
+The extension asks for no permissions; it only runs on instagram.com pages. Instagram's page security doesn't block it the way it can block bookmarks.
+
+**Other options:** a bookmark (drag *El Cejas Collector* to the bookmarks bar; some browsers block bookmark scripts on Instagram) or **Copy script** and paste it into the browser console (works in Safari and Firefox too). Use a computer: on phones Instagram's website hides most comments behind the app.
+
+It pauses randomly between clicks, but it's still automated clicking on Instagram, so use it on your own giveaway posts and not nonstop. If Instagram redesigns its page, the collector may need an update. After editing `js/collector.js`, run `npm i terser && node tools/build.js` and re-zip `extension/`.
 
 ## Put it on GitHub
 
@@ -92,7 +103,10 @@ js/i18n.js               English / Spanish text
 js/app.js                giveaway logic, Story image
 js/video.js              Story video renderer
 js/export.js             exporter logic
-js/collector.js          Auto-collector bookmarklet
+js/collector.js          Auto-collector (source)
+js/bookmarklet.js        minified bookmark + console script (generated)
+extension/               Chrome / Edge extension (also zipped in assets/)
+tools/build.js           rebuilds the bookmark and extension copy
 js/logo-data.js          logo embedded for image/video export
 js/vendor/mp4-muxer.js   MP4 muxer (MIT, by Vanilagy)
 assets/                  logo and favicon

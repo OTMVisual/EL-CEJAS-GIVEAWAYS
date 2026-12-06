@@ -20,11 +20,17 @@
   const TXT = {
     en: {
       sub: "Comment exporter", toGiveaway: "Giveaways", h: "Export Instagram comments to CSV", p: "Collect every comment from any Instagram post, thousands at a time, and download clean spreadsheets.", mFile: "Convert a file", mCol: "Auto-collector",
+      recTag: "Recommended", extH: "Chrome / Edge extension", e1: "Download and unzip", e1s: "Download the extension and unzip it. You get a folder called elcejas-collector-extension.", extDl: "Download extension",
+      e2: "Add it to Chrome", e2s: "Open chrome://extensions (Edge: edge://extensions), turn on Developer mode (top right), click Load unpacked and choose that folder.",
+      e3: "Open your post", e3s: "On instagram.com, open the post or reel. A red \"Collect comments\" button appears at the bottom left.",
+      e4: "Click it and download", e4s: "The El Cejas panel collects every comment and reply. When it says Done, press Download CSV and drop the file in the giveaway tool.",
+      bmkH: "Other option: bookmark", bmkP: "Drag this button to your bookmarks bar, open the Instagram post, then click the bookmark. If nothing happens, your browser is blocking bookmark scripts on Instagram: use the extension or the console instead.",
+      phoneNote: "Use a computer. On phones, Instagram's website hides most comments behind the app, so the collector can't reach them.",
       colH: "Auto-collector: get every comment from any post", colP: "Runs on instagram.com in your own browser. It keeps pressing ⊕ (load more) and \"View replies\" until every comment is showing, then gives you a CSV.",
-      c1: "Install it once", c1s: "Drag this button to your bookmarks bar (Chrome, Edge or Safari on a computer):", bmk: "El Cejas Collector", copyScript: "Copy script instead", c1h: "Bookmarks bar hidden? Chrome: Ctrl/Cmd + Shift + B. Safari: View → Show Favorites Bar.",
+      c1: "Install it once", c1s: "Drag this button to your bookmarks bar (Chrome, Edge or Safari on a computer):", bmk: "El Cejas Collector", copyScript: "Copy script", c1h: "Bookmarks bar hidden? Chrome: Ctrl/Cmd + Shift + B. Safari: View → Show Favorites Bar.",
       c2: "Open the post", c2s: "Log in to instagram.com and open the post or reel link, for example instagram.com/p/…", c3: "Click the bookmark", c3s: "A small El Cejas panel appears and starts collecting. Keep the tab open. 400 comments take about 1–3 minutes.",
       c4: "Download the CSV", c4s: "When it says Done, press Download CSV, then drop the file in \"Convert a file\" here (or upload it in the giveaway tool).",
-      colAlt: "Using the copied script (Safari or no bookmarks bar)", alt1: "Chrome / Edge: on the Instagram post press F12 (Mac: Cmd + Option + J), open Console, paste the script and press Enter.", alt2: "Safari: Settings → Advanced → turn on \"Show features for web developers\", then Develop → Show JavaScript Console, paste and press Enter.", alt3: "If the browser asks you to type \"allow pasting\", type it and paste again.",
+      colAlt: "Other option: paste a script (Safari, Firefox, any browser)", alt1: "Chrome / Edge: on the Instagram post press F12 (Mac: Cmd + Option + J), open Console, paste the script and press Enter.", alt2: "Safari: Settings → Advanced → turn on \"Show features for web developers\", then Develop → Show JavaScript Console, paste and press Enter.", alt3: "If the browser asks you to type \"allow pasting\", type it and paste again.",
       colWarn: "This clicks Instagram's page for you, so use it on your own giveaway posts and not nonstop. It pauses randomly between clicks to behave like a person. If Instagram changes its page design, it may need an update.",
       bmkTip: "Drag this button to your bookmarks bar. Clicking it here does nothing.", scriptCopied: "Script copied. Paste it in the Console on the Instagram post.", pasteL: "Or paste copied CSV / JSON", convert: "Convert",
       fileH: "Convert comments from another tool", fileP: "Works with Instaloader's *_comments.json, most JSON comment exports, and CSV files.", dropB: "Drop files here", dropS: "or tap to choose · JSON or CSV · several files are merged",
@@ -39,11 +45,17 @@
     },
     es: {
       sub: "Exportador de comentarios", toGiveaway: "Sorteos", h: "Exporta comentarios de Instagram a CSV", p: "Recolecta todos los comentarios de cualquier publicación de Instagram, miles a la vez, en hojas de cálculo limpias.", mFile: "Convertir archivo", mCol: "Recolector automático",
+      recTag: "Recomendado", extH: "Extensión para Chrome / Edge", e1: "Descarga y descomprime", e1s: "Descarga la extensión y descomprímela. Tendrás una carpeta llamada elcejas-collector-extension.", extDl: "Descargar extensión",
+      e2: "Agrégala a Chrome", e2s: "Abre chrome://extensions (Edge: edge://extensions), activa el Modo de desarrollador (arriba a la derecha), toca Cargar descomprimida y elige esa carpeta.",
+      e3: "Abre tu publicación", e3s: "En instagram.com abre la publicación o reel. Aparece un botón rojo \"Recolectar comentarios\" abajo a la izquierda.",
+      e4: "Tócalo y descarga", e4s: "El panel de El Cejas recolecta todos los comentarios y respuestas. Cuando diga Done, presiona Download CSV y suelta el archivo en el sorteo.",
+      bmkH: "Otra opción: marcador", bmkP: "Arrastra este botón a tu barra de marcadores, abre la publicación y toca el marcador. Si no pasa nada, tu navegador bloquea los marcadores en Instagram: usa la extensión o la consola.",
+      phoneNote: "Usa una computadora. En el teléfono, la web de Instagram esconde casi todos los comentarios detrás de la app y el recolector no los alcanza.",
       colH: "Recolector automático: todos los comentarios de cualquier publicación", colP: "Corre en instagram.com en tu propio navegador. Presiona ⊕ (cargar más) y \"Ver respuestas\" hasta mostrar todos los comentarios y te da un CSV.",
-      c1: "Instálalo una vez", c1s: "Arrastra este botón a tu barra de marcadores (Chrome, Edge o Safari en computadora):", bmk: "Recolector El Cejas", copyScript: "Mejor copiar el script", c1h: "¿No ves la barra? Chrome: Ctrl/Cmd + Shift + B. Safari: Visualización → Mostrar barra de favoritos.",
+      c1: "Instálalo una vez", c1s: "Arrastra este botón a tu barra de marcadores (Chrome, Edge o Safari en computadora):", bmk: "Recolector El Cejas", copyScript: "Copiar script", c1h: "¿No ves la barra? Chrome: Ctrl/Cmd + Shift + B. Safari: Visualización → Mostrar barra de favoritos.",
       c2: "Abre la publicación", c2s: "Inicia sesión en instagram.com y abre el enlace de la publicación o reel, por ejemplo instagram.com/p/…", c3: "Toca el marcador", c3s: "Aparece un panel de El Cejas y empieza a recolectar. Deja la pestaña abierta. 400 comentarios tardan de 1 a 3 minutos.",
       c4: "Descarga el CSV", c4s: "Cuando diga Done, presiona Download CSV y suelta el archivo en \"Convertir archivo\" aquí (o súbelo en el sorteo).",
-      colAlt: "Usar el script copiado (Safari o sin barra de marcadores)", alt1: "Chrome / Edge: en la publicación presiona F12 (Mac: Cmd + Option + J), abre Console, pega el script y presiona Enter.", alt2: "Safari: Ajustes → Avanzado → activa \"Mostrar funciones para desarrolladores web\", luego Desarrollo → Mostrar consola JavaScript, pega y presiona Enter.", alt3: "Si el navegador pide escribir \"allow pasting\", escríbelo y vuelve a pegar.",
+      colAlt: "Otra opción: pegar un script (Safari, Firefox, cualquier navegador)", alt1: "Chrome / Edge: en la publicación presiona F12 (Mac: Cmd + Option + J), abre Console, pega el script y presiona Enter.", alt2: "Safari: Ajustes → Avanzado → activa \"Mostrar funciones para desarrolladores web\", luego Desarrollo → Mostrar consola JavaScript, pega y presiona Enter.", alt3: "Si el navegador pide escribir \"allow pasting\", escríbelo y vuelve a pegar.",
       colWarn: "Esto hace clics en la página de Instagram por ti; úsalo en tus propios sorteos y no sin parar. Hace pausas al azar para comportarse como una persona. Si Instagram cambia su diseño, puede necesitar una actualización.",
       bmkTip: "Arrastra este botón a tu barra de marcadores. Tocarlo aquí no hace nada.", scriptCopied: "Script copiado. Pégalo en la Consola en la publicación de Instagram.", pasteL: "O pega CSV / JSON copiado", convert: "Convertir",
       fileH: "Convierte comentarios de otra herramienta", fileP: "Funciona con *_comments.json de Instaloader, la mayoría de exportaciones JSON y archivos CSV.", dropB: "Suelta archivos aquí", dropS: "o toca para elegir · JSON o CSV · se combinan varios archivos",
@@ -272,8 +284,8 @@
     $("#sep").addEventListener("change", (e) => store.set("ec_sep", e.target.value));
   }
 
-  const collectorSource = () => `(${String(window.EC_COLLECTOR || "function(){}")})();`;
-  if (window.EC_COLLECTOR) $("#bmk").setAttribute("href", "javascript:" + encodeURIComponent(collectorSource()));
+  const collectorSource = () => window.EC_CONSOLE_SCRIPT || "";
+  if (window.EC_BOOKMARKLET) $("#bmk").setAttribute("href", window.EC_BOOKMARKLET);
   if (BRAND.name) $("#brandName").textContent = BRAND.name;
   applyLang(); bind();
   window.__exporter = { state: S, parseCsv, makeRow, users, rowsAll, toCsv };
