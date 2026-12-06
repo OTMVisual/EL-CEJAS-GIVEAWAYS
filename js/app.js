@@ -130,7 +130,11 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
-  const csvCell = (v) => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csvCell = (v) => {
+    let s = String(v ?? "");
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formula injection from comment text
+    return /[",\n\r']/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   const csv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
   async function copyText(s) {
     try { await navigator.clipboard.writeText(s); toast(t("copied"), "ok"); }
