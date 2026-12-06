@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>El Cejas Giveaways</title>
+<meta name="description" content="Instagram giveaway picker for El Cejas Meat Market — load comments, filter entries, draw winners live and share them as an Instagram Story.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Yellowtail&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ============ Custom icon set (El Cejas Giveaways) ============ -->
+<svg width="0" height="0" class="sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6.5v11" stroke-dasharray="1.6 2.2"/><path d="M7.5 10.5h4M7.5 13.5h2.5"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.4 12.6 19 4M15.5 7.5l2.5 2.5M13.5 9.5l2 2"/><circle cx="7.5" cy="15.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/><path d="M8 8.6a3 3 0 0 1 2.5-1.6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 4h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 16H9.5L4 20.5V5.5A1.5 1.5 0 0 1 5 4z"/><path d="M8.5 10h.01M12 10h.01M15.5 10h.01" stroke-width="2.6"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18.2 14.4A6 6 0 0 1 21.5 20"/></symbol>
+    <symbol id="i-userx" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0 1 10.6-6"/><path d="m16.5 15 4.5 4.5M21 15l-4.5 4.5"/></symbol>
+    <symbol id="i-usercheck" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0 1 10.6-6"/><path d="m15.5 17.5 2.2 2.2 4-4.4"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M15.8 8.5v4.8a2.6 2.6 0 0 0 5.2 0V12a9 9 0 1 0-3.6 7.2"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4.5 9h15.5M4 15h15.5M10.2 3.5 8 20.5M16.2 3.5 14 20.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01" stroke-width="2.4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5L15.5 10"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7 9l5-5 5 5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7 10.5l5 5 5-5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 4.8v14.4a.8.8 0 0 0 1.2.7l11.3-7.2a.8.8 0 0 0 0-1.4L8.7 4.1a.8.8 0 0 0-1.2.7z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.2a3 3 0 0 0 3 4.3M16 6h2.8a3 3 0 0 1-3 4.3M12 13.5V17M8 20.5h8M9.5 17h5v3.5h-5z"/></symbol>
+    <symbol id="i-medal" viewBox="0 0 24 24"><path d="m8 3 3.2 6.5M16 3l-3.2 6.5"/><circle cx="12" cy="15" r="5.5"/><path d="m12 12.4.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></symbol>
+    <symbol id="i-drum" viewBox="0 0 24 24"><circle cx="10.5" cy="10" r="6.5"/><path d="M6 5.3l9 9.4M15 5.3l-9 9.4"/><circle cx="10.5" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M17 10h3.5v3.5M6 21h9M10.5 16.5V21"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.2"/><path d="M15.5 8.5V5.2A1.2 1.2 0 0 0 14.3 4H5.2A1.2 1.2 0 0 0 4 5.2v9.1a1.2 1.2 0 0 0 1.2 1.2h3.3"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.5 12h.01" stroke-width="2.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-cleaver" viewBox="0 0 24 24"><path d="M3 5.5h11.5v8H6.5A3.5 3.5 0 0 1 3 10z"/><circle cx="11.5" cy="8.3" r="1"/><path d="M14.5 9.5H21" stroke-width="3.2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.6 2.6M15.4 15.4 18 18M6 18l2.6-2.6M15.4 8.6 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9h3.5L13 4.5v15L7.5 15H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8.5" width="18" height="4.5" rx="1"/><path d="M5 13v7.5h14V13M12 8.5v12"/><path d="M12 8.5C10.5 4.5 6 4.3 6.6 7S12 8.5 12 8.5zM12 8.5c1.5-4 6-4.2 5.4-1.5S12 8.5 12 8.5z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-story" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="12" cy="11" r="3.2" stroke-dasharray="2.2 1.6"/><path d="M10 18.5h4"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M8 11H6a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 6 21h12a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 18 11h-2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#" id="brandLink">
+      <img id="brandLogo" src="assets/logo.jpg" alt="El Cejas Meat Market logo">
+      <div><b id="brandName">El Cejas</b><span data-i18n="appName">Giveaways</span></div>
+    </a>
+    <div class="grow"></div>
+    <button class="lang" id="langBtn" type="button" aria-label="Language"><svg class="i sm"><use href="#i-globe"/></svg><span id="langLbl">ES</span></button>
+    <button class="iconbtn" id="histBtn" type="button" data-i18n-title="history" title="History" aria-label="History"><svg class="i"><use href="#i-history"/></svg></button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Steps">
+  <ol class="steps" id="steps">
+    <li><button type="button" data-go="1"><span class="n"><svg class="i"><use href="#i-chat"/></svg></span><span class="t"><span data-i18n="s1">Comments</span><span class="s" id="s1s" data-i18n="s1s">Load a post</span></span></button></li>
+    <li><button type="button" data-go="2"><span class="n"><svg class="i"><use href="#i-sliders"/></svg></span><span class="t"><span data-i18n="s2">Rules</span><span class="s" id="s2s" data-i18n="s2s">Filter entries</span></span></button></li>
+    <li><button type="button" data-go="3"><span class="n"><svg class="i"><use href="#i-drum"/></svg></span><span class="t"><span data-i18n="s3">Draw</span><span class="s" id="s3s" data-i18n="s3s">Pick winners</span></span></button></li>
+    <li><button type="button" data-go="4"><span class="n"><svg class="i"><use href="#i-trophy"/></svg></span><span class="t"><span data-i18n="s4">Results</span><span class="s" id="s4s" data-i18n="s4s">Certificate</span></span></button></li>
+  </ol>
+</nav>
+
+<main>
+<!-- ================= STEP 1: SOURCE ================= -->
+<section class="panel on" id="p1">
+  <div class="head"><div><h2 data-i18n="p1h">Load your giveaway post</h2><p data-i18n="p1p">Connect Instagram with your API token and pick the post. Every comment is pulled in automatically, replies included if you want them.</p></div></div>
+
+  <div class="seg mb14" id="srcSeg" role="tablist">
+    <button type="button" class="on" data-src="api"><svg class="i"><use href="#i-cam"/></svg><span data-i18n="srcApi">Instagram API</span></button>
+    <button type="button" data-src="paste"><svg class="i"><use href="#i-file"/></svg><span data-i18n="srcPaste">Paste / CSV</span></button>
+    <button type="button" data-src="demo"><svg class="i"><use href="#i-spark"/></svg><span data-i18n="srcDemo">Try a demo</span></button>
+  </div>
+
+  <!-- API -->
+  <div id="srcApi">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-key"/></svg></span><div><h3 data-i18n="tokH">Instagram access token</h3><p data-i18n="tokP">Stays in this browser. It's only sent to Instagram's own servers.</p></div></div>
+      <div id="connectBox">
+        <div class="row">
+          <div class="inwrap grow fb280">
+            <svg class="i"><use href="#i-lock"/></svg>
+            <input class="input" id="tok" type="password" autocomplete="new-password" spellcheck="false" data-i18n-ph="tokPh" placeholder="Paste your access token (IGAA… or EAA…)">
+            <button class="iconbtn" type="button" id="tokShow" aria-label="Show token"><svg class="i"><use href="#i-eye"/></svg></button>
+          </div>
+          <button class="btn primary" id="btnConnect" type="button"><svg class="i"><use href="#i-link"/></svg><span data-i18n="connect">Connect</span></button>
+        </div>
+        <label class="switch pb0"><input type="checkbox" id="tokRemember"><span><b data-i18n="remember">Remember on this device</b><small data-i18n="rememberS">Only turn on for your own computer or phone.</small></span></label>
+        <details class="how"><summary><svg class="i sm"><use href="#i-info"/></svg><span data-i18n="howTok">Where do I get a token?</span></summary>
+          <ol><li data-i18n="howTok1">Your Instagram must be a Business or Creator account.</li><li data-i18n="howTok2">In Meta for Developers, create an app and add the Instagram product.</li><li data-i18n="howTok3">Generate a token with comment permissions (instagram_business_basic + instagram_business_manage_comments, or instagram_basic + instagram_manage_comments + pages_show_list).</li><li data-i18n="howTok4">Paste it above. The README on GitHub has the full guide.</li></ol>
+        </details>
+      </div>
+      <div id="acctBox" class="hidden">
+        <div class="row">
+          <div class="acct grow" id="acctChip"></div>
+          <select class="input hidden wauto" id="acctSel"></select>
+          <button class="btn ghost sm" id="btnDisconnect" type="button"><svg class="i sm"><use href="#i-x"/></svg><span data-i18n="disconnect">Disconnect</span></button>
+        </div>
+      </div>
+      <div id="apiMsg" class="mt12"></div>
+    </div>
+
+    <div class="card hidden" id="postCard">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-cam"/></svg></span><div><h3 data-i18n="postH">Choose the post</h3><p data-i18n="postP">Paste the post link or tap it below.</p></div></div>
+      <div class="row">
+        <div class="inwrap grow fb280"><svg class="i"><use href="#i-link"/></svg><input class="input" id="postUrl" type="url" inputmode="url" data-i18n-ph="postPh" placeholder="https://www.instagram.com/p/…"></div>
+        <button class="btn" id="btnFind" type="button"><svg class="i"><use href="#i-search"/></svg><span data-i18n="find">Find post</span></button>
+      </div>
+      <div class="posts" id="posts"></div>
+      <div class="row center mt12"><button class="btn sm ghost hidden" id="btnMore" type="button"><svg class="i sm"><use href="#i-refresh"/></svg><span data-i18n="more">Load more posts</span></button></div>
+    </div>
+
+    <div class="card hidden" id="loadCard">
+      <div class="chosen" id="chosen"></div>
+      <label class="switch"><input type="checkbox" id="optReplies"><span><b data-i18n="incReplies">Also load replies</b><small data-i18n="incRepliesS">Replies to comments can count as entries if you allow it in Rules.</small></span></label>
+      <button class="btn primary big full" id="btnLoad" type="button"><svg class="i lg"><use href="#i-download"/></svg><span data-i18n="loadC">Load all comments</span></button>
+      <div class="bar hidden" id="loadBar"><i></i></div>
+      <p class="hint" id="loadTxt"></p>
+    </div>
+  </div>
+
+  <!-- PASTE -->
+  <div id="srcPaste" class="hidden">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-file"/></svg></span><div><h3 data-i18n="pasteH">Paste comments or upload a CSV</h3><p data-i18n="pasteP">One comment per line: username: comment. A CSV needs a username column and a text column.</p></div></div>
+      <div class="grid2">
+        <div><label class="f" for="pasteHost" data-i18n="hostAcc">Your Instagram username</label><div class="inwrap"><svg class="i"><use href="#i-at"/></svg><input class="input" id="pasteHost" type="text" placeholder="elcejasmeatmarket" autocomplete="off"></div></div>
+        <div><label class="f" for="pasteUrl" data-i18n="postLink">Post link (optional)</label><div class="inwrap"><svg class="i"><use href="#i-link"/></svg><input class="input" id="pasteUrl" type="text" placeholder="https://www.instagram.com/p/…"></div></div>
+      </div>
+      <label class="f mt14" for="pasteTxt" data-i18n="commentsLbl">Comments</label>
+      <textarea class="input" id="pasteTxt" rows="8" placeholder="maria_lopez: @juan.r @ana_g I want it!
+carlos.mx: @pedro22 @luisa.v let's go"></textarea>
+      <div class="row mt12">
+        <label class="btn" for="csvFile"><svg class="i"><use href="#i-upload"/></svg><span data-i18n="uploadCsv">Upload CSV</span></label>
+        <input type="file" id="csvFile" accept=".csv,.txt,.tsv" class="sr">
+        <div class="grow"></div>
+        <button class="btn primary" id="btnPaste" type="button"><svg class="i"><use href="#i-check"/></svg><span data-i18n="useThese">Use these comments</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEMO -->
+  <div id="srcDemo" class="hidden">
+    <div class="card">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-spark"/></svg></span><div><h3 data-i18n="demoH">Practice run</h3><p data-i18n="demoP">Loads 300 made-up comments so you can try every feature before the real giveaway.</p></div></div>
+      <button class="btn primary" id="btnDemo" type="button"><svg class="i"><use href="#i-play"/></svg><span data-i18n="demoBtn">Load demo giveaway</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 2: RULES ================= -->
+<section class="panel" id="p2">
+  <div class="head"><div><h2 data-i18n="p2h">Set the rules</h2><p data-i18n="p2p">Entries update live as you change the rules.</p></div><span class="tag" id="srcTag"></span></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="rulesgrid">
+    <div class="card m0">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-at"/></svg></span><div><h3 data-i18n="menH">Mentions</h3><p data-i18n="menP">How many friends each comment must tag.</p></div></div>
+      <div class="row"><div class="stepper" data-for="rMentions"><button type="button" data-d="-1" aria-label="-">−</button><input id="rMentions" type="number" min="0" max="20" value="1" inputmode="numeric"><button type="button" data-d="1" aria-label="+">+</button></div><span class="mute small" data-i18n="menMin">tagged friends per comment</span></div>
+      <label class="switch"><input type="checkbox" id="rUnique" checked><span><b data-i18n="menUniq">Each friend counts once</b><small data-i18n="menUniqS">Tagging the same friend in several comments doesn't add entries.</small></span></label>
+    </div>
+
+    <div class="card m0">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-layers"/></svg></span><div><h3 data-i18n="entH">Entries per person</h3><p data-i18n="entP">More comments or tags can mean more chances.</p></div></div>
+      <div class="seg" id="modeSeg">
+        <button type="button" class="on" data-mode="person" data-i18n="m1">1 per person</button>
+        <button type="button" data-mode="comment" data-i18n="m2">1 per comment</button>
+        <button type="button" data-mode="mentions" data-i18n="m3">By tags</button>
+      </div>
+      <p class="hint" id="modeHint"></p>
+      <div class="row mt10" id="capRow"><div class="stepper" data-for="rCap"><button type="button" data-d="-1">−</button><input id="rCap" type="number" min="1" max="999" value="10" inputmode="numeric"><button type="button" data-d="1">+</button></div><span class="mute small" data-i18n="cap">max entries per person</span></div>
+    </div>
+
+    <div class="card m0">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-hash"/></svg></span><div><h3 data-i18n="kwH">Required words or hashtags</h3><p data-i18n="kwP">Separate with commas. Comments must include all of them.</p></div></div>
+      <div class="inwrap"><svg class="i"><use href="#i-hash"/></svg><input class="input" id="rKw" type="text" data-i18n-ph="kwPh" placeholder="#elcejas, carne asada"></div>
+      <div class="card-h subh2"><span class="badge-i"><svg class="i"><use href="#i-clock"/></svg></span><div><h3 data-i18n="dlH">Deadline</h3><p data-i18n="dlP">Comments after this time don't count.</p></div></div>
+      <input class="input" id="rDeadline" type="datetime-local">
+      <label class="switch"><input type="checkbox" id="rReplies"><span><b data-i18n="repOk">Replies count as entries</b><small data-i18n="repOkS">Off = only top-level comments.</small></span></label>
+    </div>
+
+    <div class="card m0">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-userx"/></svg></span><div><h3 data-i18n="exH">Exclude accounts</h3><p data-i18n="exP">Staff, family, past winners, known fake accounts.</p></div></div>
+      <textarea class="input" id="rExclude" rows="4" data-i18n-ph="exPh" placeholder="@staff_member, @cousin_juan"></textarea>
+      <label class="switch"><input type="checkbox" id="rHost" checked><span><b data-i18n="exHost">Exclude my own account</b><small data-i18n="exHostS">Your replies to people never count as entries.</small></span></label>
+    </div>
+  </div>
+
+  <div class="card mt14">
+    <div class="tbar">
+      <div class="seg fauto" id="listSeg"><button type="button" class="on" data-list="ok"><svg class="i sm"><use href="#i-check"/></svg><span data-i18n="eligible">Eligible</span></button><button type="button" data-list="dq"><svg class="i sm"><use href="#i-x"/></svg><span data-i18n="removed">Removed</span></button></div>
+      <div class="inwrap grow fb200"><svg class="i"><use href="#i-search"/></svg><input class="input" id="listQ" type="search" data-i18n-ph="searchPh" placeholder="Search username"></div>
+      <button class="btn sm" id="btnCsvAll" type="button"><svg class="i sm"><use href="#i-download"/></svg>CSV</button>
+    </div>
+    <div class="tblwrap"><table class="tbl stack" id="tbl"></table></div>
+  </div>
+</section>
+
+<!-- ================= STEP 3: DRAW ================= -->
+<section class="panel" id="p3">
+  <div class="head"><div><h2 data-i18n="p3h">Get ready to draw</h2><p data-i18n="p3p">Put this screen on your live or screen-recording, then press start.</p></div></div>
+  <div class="drawhero">
+    <div class="card m0">
+      <div class="grid2">
+        <div class="span2"><label class="f" for="dTitle" data-i18n="dTitle">Giveaway name</label><div class="inwrap"><svg class="i"><use href="#i-ticket"/></svg><input class="input" id="dTitle" type="text" maxlength="80" data-i18n-ph="dTitlePh" placeholder="December Carne Asada Giveaway"></div></div>
+        <div class="span2"><label class="f" for="dPrize" data-i18n="dPrize">Prize</label><div class="inwrap"><svg class="i"><use href="#i-gift"/></svg><input class="input" id="dPrize" type="text" maxlength="80" data-i18n-ph="dPrizePh" placeholder="$100 meat pack"></div></div>
+        <div><label class="f" data-i18n="dWin">Winners</label><div class="stepper" data-for="dWinners"><button type="button" data-d="-1">−</button><input id="dWinners" type="number" min="1" max="100" value="1" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
+        <div><label class="f" data-i18n="dAlt">Alternates</label><div class="stepper" data-for="dAlts"><button type="button" data-d="-1">−</button><input id="dAlts" type="number" min="0" max="50" value="2" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
+        <div><label class="f" data-i18n="dCount">Countdown (sec)</label><div class="stepper" data-for="dCount"><button type="button" data-d="-1">−</button><input id="dCount" type="number" min="0" max="10" value="3" inputmode="numeric"><button type="button" data-d="1">+</button></div></div>
+        <div><label class="switch pt22"><input type="checkbox" id="dSound" checked><span><b data-i18n="dSound">Sound effects</b></span></label></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="dShowC" checked><span><b data-i18n="dShowC">Show the winning comment</b></span></label>
+      <div id="drawWarn"></div>
+      <button class="btn primary big full mt6" id="btnStart" type="button"><svg class="i lg"><use href="#i-play"/></svg><span data-i18n="start">Start the draw</span></button>
+    </div>
+    <div class="preview" aria-hidden="true">
+      <img src="assets/logo.jpg" alt="" class="pvLogo">
+      <div class="pt" id="pvTitle">December Carne Asada Giveaway</div>
+      <div class="pp" id="pvPrize">$100 meat pack</div>
+      <div class="pc"><span><svg class="i sm"><use href="#i-users"/></svg><b id="pvPeople">0</b>&nbsp;<span data-i18n="people">people</span></span><span><svg class="i sm"><use href="#i-ticket"/></svg><b id="pvTickets">0</b>&nbsp;<span data-i18n="entries">entries</span></span><span><svg class="i sm"><use href="#i-trophy"/></svg><b id="pvWin">1</b>&nbsp;<span data-i18n="winnersW">winners</span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEP 4: RESULTS ================= -->
+<section class="panel" id="p4">
+  <div class="head no-print"><div><h2 data-i18n="p4h">Results</h2><p data-i18n="p4p">Check each winner followed the rules, then confirm or disqualify. A disqualified winner is replaced by the next alternate.</p></div>
+    <div class="row">
+      <button class="btn sm story-jump" id="btnStoryJump" type="button"><svg class="i sm"><use href="#i-story"/></svg><span data-i18n="storyH">Instagram Story</span></button>
+      <button class="btn sm" id="btnCopy" type="button"><svg class="i sm"><use href="#i-copy"/></svg><span data-i18n="copy">Copy</span></button>
+      <button class="btn sm" id="btnCsvWin" type="button"><svg class="i sm"><use href="#i-download"/></svg>CSV</button>
+      <button class="btn sm" id="btnPrint" type="button"><svg class="i sm"><use href="#i-print"/></svg><span data-i18n="print">Print / PDF</span></button>
+      <button class="btn sm primary" id="btnNew" type="button"><svg class="i sm"><use href="#i-refresh"/></svg><span data-i18n="newG">New giveaway</span></button>
+    </div>
+  </div>
+  <div class="card renamecard no-print">
+    <div class="grid2">
+      <div><label class="f" for="rsTitle" data-i18n="dTitle">Giveaway name</label><div class="inwrap"><svg class="i"><use href="#i-ticket"/></svg><input class="input" id="rsTitle" type="text" maxlength="80" data-i18n-ph="dTitlePh" placeholder="December Carne Asada Giveaway"></div></div>
+      <div><label class="f" for="rsPrize" data-i18n="dPrize">Prize</label><div class="inwrap"><svg class="i"><use href="#i-gift"/></svg><input class="input" id="rsPrize" type="text" maxlength="80" data-i18n-ph="dPrizePh" placeholder="$100 meat pack"></div></div>
+    </div>
+    <p class="hint" data-i18n="renameHint">Edit the name or prize any time: the certificate and Story image update instantly.</p>
+  </div>
+  <div class="resgrid">
+    <div id="certWrap"></div>
+    <aside class="card storycard no-print" id="storyCard">
+      <div class="card-h"><span class="badge-i"><svg class="i"><use href="#i-story"/></svg></span><div><h3 data-i18n="storyH">Instagram Story</h3><p data-i18n="storyP">A 9:16 image of the winners, ready to post.</p></div></div>
+      <div class="storyframe" id="storyFrame"><img id="storyImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="Instagram Story preview of the giveaway winners" width="1080" height="1920"></div>
+      <div class="seg mt12" id="storyStyle" role="group" aria-label="Style">
+        <button type="button" class="on" data-style="red" data-i18n="stRed">Red</button>
+        <button type="button" data-style="black" data-i18n="stBlack">Black</button>
+        <button type="button" data-style="white" data-i18n="stWhite">Light</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="storyAlts"><span><b data-i18n="storyAlts">Include alternates</b></span></label>
+      <div class="storyacts">
+        <button class="btn primary hidden" id="btnStoryShare" type="button"><svg class="i"><use href="#i-share"/></svg><span data-i18n="storyShare">Share to Instagram</span></button>
+        <button class="btn" id="btnStoryDl" type="button"><svg class="i"><use href="#i-download"/></svg><span data-i18n="storyDl">Download image</span></button>
+      </div>
+      <p class="hint" data-i18n="storyShareTip">On your phone, Share opens Instagram directly. On a computer, download the image and send it to your phone.</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer><span data-i18n="foot">Winners are picked with your browser's cryptographic random generator. Every draw gets a public proof code.</span></footer>
+
+<div class="nav no-print">
+  <div class="nav-in">
+    <button class="btn" id="navBack" type="button"><svg class="i"><use href="#i-left"/></svg><span data-i18n="back">Back</span></button>
+    <div class="info" id="navInfo"></div>
+    <button class="btn primary" id="navNext" type="button"><span id="navNextT" data-i18n="next">Next</span><svg class="i"><use href="#i-right"/></svg></button>
+  </div>
+</div>
+
+<!-- live draw stage -->
+<div class="stage hidden" id="stage" role="dialog" aria-modal="true" aria-label="Draw">
+  <canvas id="confetti"></canvas>
+  <button class="iconbtn x" id="stageX" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+  <img class="logo" src="assets/logo.jpg" alt="">
+  <div class="ttl" id="stTitle"></div>
+  <div class="prz" id="stPrize"></div>
+  <div class="lbl" id="stLbl"></div>
+  <div id="stBody"></div>
+  <div class="acts" id="stActs"></div>
+</div>
+
+<dialog id="histDlg">
+  <div class="dlg-h"><svg class="i"><use href="#i-history"/></svg><h3 class="grow" data-i18n="history">History</h3><button class="iconbtn" type="button" id="histClose" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="dlg-b" id="histList"></div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/logo-data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
